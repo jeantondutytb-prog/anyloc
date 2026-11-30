@@ -14,7 +14,8 @@ The iPhone is reached over USB when it is plugged in, otherwise over Wi-Fi
 wrote while it was plugged in. Both use the no-root userspace tunnel.
 
 Prints "ready" once connected, "applied" after each location is set and
-"cleared" after a "clear" line.
+"cleared" after a "clear" line. Prints "locked" while it waits for the iPhone
+to be unlocked to mount Apple's Developer Disk Image.
 
 Usage: python3 live_location.py stream [--udid UDID]
        python3 live_location.py play [--udid UDID] ROUTE.gpx
@@ -22,6 +23,7 @@ Usage: python3 live_location.py stream [--udid UDID]
 """
 
 import asyncio
+import plistlib
 import sys
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -35,9 +37,13 @@ from pymobiledevice3.exceptions import (
     AlreadyMountedError,
     ConnectionTerminatedError,
     DeveloperModeIsNotEnabledError,
+    NoSuchBuildIdentityError,
+    PasswordRequiredError,
 )
 from pymobiledevice3.pair_records import iter_remote_paired_identifiers
 from pymobiledevice3.remote import tunnel_service, userspace_tunnel
+from pymobiledevice3.common import get_home_folder
+from pymobiledevice3.services.cryptexd import CryptexdService, fetch_cryptex_ddi, load_cryptex1_assets
 from pymobiledevice3.services.dvt.instruments.dvt_provider import DvtProvider
 from pymobiledevice3.services.dvt.instruments.location_simulation import LocationSimulation
 from pymobiledevice3.services.mobile_image_mounter import (
@@ -59,6 +65,13 @@ NOT_PAIRED_MESSAGE = (
     "AnylocWifiNotPaired: no USB iPhone and no Wi-Fi pairing on this computer."
 )
 DDI_FAILED_MESSAGE = "AnylocDdiFailed: could not mount the Developer Disk Image."
+LOCKED_MESSAGE = "AnylocDeviceLocked: the iPhone stayed locked while its Developer Disk Image was mounted."
+
+# The iPhone refuses the image while its screen is locked ("DeviceLocked").
+# Every customer who hit it unlocked it a few seconds later: wait for that
+# instead of failing, and tell the app (stdout "locked") so it can ask for it.
+LOCKED_WAIT_SECONDS = 60
+LOCKED_RETRY_SECONDS = 3
 
 
 async def _wifi_tunnel_provider(serial, autopair, remotepairing_fallback=True):
@@ -140,25 +153,123 @@ async def ensure_developer_image(provider) -> bool:
     ) as mounter:
         if await mounter.is_image_mounted(mounter.IMAGE_TYPE):
             return False
+        identifiers = await personalization_identifiers(mounter) if personalized else {}
+    device = describe_device(provider, identifiers)
+
+    loop = asyncio.get_running_loop()
+    deadline = loop.time() + LOCKED_WAIT_SECONDS
+    told_locked = False
+    while True:
+        try:
+            if personalized:
+                await mount_personalized(provider, identifiers)
+            else:
+                await auto_mount(provider)
+            return True
+        except AlreadyMountedError:
+            return False
+        except DeveloperModeIsNotEnabledError:
+            raise
+        except CONNECTION_LOST_ERRORS as error:
+            raise DdiConnectionLost(f"{DDI_FAILED_MESSAGE} ({type(error).__name__}: {error}) [{device}]") from error
+        except Exception as error:
+            if not is_device_locked(error):
+                raise RuntimeError(f"{DDI_FAILED_MESSAGE} ({type(error).__name__}: {error}) [{device}]") from error
+            if loop.time() >= deadline:
+                raise RuntimeError(f"{LOCKED_MESSAGE} [{device}]") from error
+            if not told_locked:
+                print("locked", flush=True)
+                told_locked = True
+            await asyncio.sleep(LOCKED_RETRY_SECONDS)
+
+
+async def mount_personalized(provider, identifiers: dict) -> None:
+    """
+    iOS 17+: mount Apple's personalized image, or install it as a cryptex when
+    the image's manifest has nothing for this iPhone's chip.
+
+    The personalized manifest lists one entry per board and chip. The newest
+    iPhones are missing from it (27A5228h, and upstream's 27B52, stop at chip
+    0x8150): pymobiledevice3 then walked onto the last, chip-less entry and
+    failed with KeyError: 'ApBoardID'. The cryptex image, the way Xcode
+    installs it, is signed for any chip, so that iPhone gets it instead.
+    """
+    # The first time, the image (~20 MB) is downloaded with a blocking
+    # requests.get. Run on the event loop, it froze the userspace tunnel for
+    # the whole download and the iPhone dropped the connection, so the first
+    # mount always failed. In a thread the tunnel keeps going. Cached in
+    # ~/.pymobiledevice3 afterwards.
+    _image, build_manifest, _trustcache = await asyncio.to_thread(fetch_personalized_ddi)
+    if manifest_covers(plistlib.loads(build_manifest.read_bytes()), identifiers):
+        try:
+            # Apple then signs the image for this iPhone: needs internet.
+            await auto_mount(provider)
+            return
+        except (KeyError, NoSuchBuildIdentityError):
+            pass
+    await install_cryptex_image(provider)
+
+
+async def install_cryptex_image(provider) -> None:
+    restore_dir = await asyncio.to_thread(cryptex_restore_dir)
+    await CryptexdService(provider).auto_install_ddi(restore_dir)
+
+
+def cryptex_restore_dir() -> Path:
+    """
+    The cryptex image (~17 MB), downloaded once. pymobiledevice3 10.10.3
+    downloads it again whenever its build differs from the one it expects
+    (27A5228h), and Apple's repository now serves 27B52: reuse the copy on disk.
+    """
+    cached = get_home_folder() / "Xcode_iOS_DDI_Cryptex"
+    if (cached / "BuildManifest.plist").exists():
+        try:
+            load_cryptex1_assets(cached)
+            return cached
+        except Exception:
+            pass  # Partial or broken copy: download it again.
+    return fetch_cryptex_ddi()
+
+
+async def personalization_identifiers(mounter) -> dict:
+    """Board and chip of the iPhone; empty when it won't say (the mount still runs)."""
     try:
-        if personalized:
-            # The first time, the image (~20 MB) is downloaded with a blocking
-            # requests.get. Run on the event loop, it froze the userspace tunnel
-            # for the whole download and the iPhone dropped the connection, so
-            # the first mount always failed. In a thread the tunnel keeps going.
-            # Cached in ~/.pymobiledevice3 afterwards.
-            await asyncio.to_thread(fetch_personalized_ddi)
-        # Apple then signs the image for this iPhone: needs internet.
-        await auto_mount(provider)
-    except AlreadyMountedError:
-        return False
-    except DeveloperModeIsNotEnabledError:
+        return await mounter.query_personalization_identifiers()
+    except CONNECTION_LOST_ERRORS:
         raise
-    except CONNECTION_LOST_ERRORS as error:
-        raise DdiConnectionLost(f"{DDI_FAILED_MESSAGE} ({type(error).__name__}: {error})") from error
-    except Exception as error:
-        raise RuntimeError(f"{DDI_FAILED_MESSAGE} ({type(error).__name__}: {error})") from error
-    return True
+    except Exception:
+        return {}
+
+
+def manifest_covers(build_manifest: dict, identifiers: dict) -> bool:
+    """True when the manifest has an entry for this iPhone's board and chip."""
+    board, chip = identifiers.get("BoardId"), identifiers.get("ChipID")
+    if board is None or chip is None:
+        return True  # Unknown: let pymobiledevice3 decide, the cryptex catches a miss.
+    for identity in build_manifest.get("BuildIdentities", []):
+        try:
+            if int(identity["ApBoardID"], 0) == board and int(identity["ApChipID"], 0) == chip:
+                return True
+        except (KeyError, TypeError, ValueError):
+            continue  # The cryptex entry has no ApBoardID.
+    return False
+
+
+def is_device_locked(error: BaseException) -> bool:
+    return isinstance(error, PasswordRequiredError) or "DeviceLocked" in str(error)
+
+
+def describe_device(provider, identifiers: dict) -> str:
+    """Model, iOS and chip, for the error report: no serial, no UDID."""
+    parts = [
+        str(getattr(provider, "product_type", None) or "unknown model"),
+        f"iOS {getattr(provider, 'product_version', None) or '?'}",
+    ]
+    for key, label in (("ChipID", "chip"), ("BoardId", "board")):
+        value = identifiers.get(key)
+        if isinstance(value, int):
+            parts.append(f"{label} {value:#x}")
+    return ", ".join(parts)
 
 
 async def wait_stdin_closed(loop: asyncio.AbstractEventLoop) -> None:
