@@ -18,6 +18,7 @@ const {
   resolvePymobiledevice3Cli,
   missingToolsMessage,
   humanizePmd3Error,
+  isExpectedSpoofFailure,
   getSpawnEnv,
   getScriptsDir,
 } = require("./usb");
@@ -105,6 +106,8 @@ function clearSessionFile() {
 // 5 s re-apply loop from toasting the same error over and over.
 let spoofTarget = null;
 
+const LOCKED_STATUS = "Déverrouille ton iPhone et garde l'écran allumé : Anyloc le prépare.";
+
 function spawnSpoofChild() {
   const python = resolvePythonExecutable();
   if (!python) return null;
@@ -124,7 +127,13 @@ function spawnSpoofChild() {
   };
 
   child.stdout.on("data", (chunk) => {
-    const applied = chunk.toString().split("\n").filter((line) => line.trim() === "applied").length;
+    const lines = chunk.toString().split("\n").map((line) => line.trim());
+    // Apple's image can't be mounted while the iPhone is locked: the script
+    // waits for it to be unlocked, the customer is asked to do it.
+    if (lines.includes("locked") && spoofTarget?.child === child && !spoofTarget.applied) {
+      sendSyncStatus(LOCKED_STATUS, false, spoofTarget.loc);
+    }
+    const applied = lines.filter((line) => line === "applied").length;
     if (!applied) return;
     pending = Math.max(0, pending - applied);
     const target = spoofTarget;
@@ -151,7 +160,10 @@ function spawnSpoofChild() {
     if (child.killed || !target || target.child !== child || target.applied || target.reported.error) return;
     target.reported.error = true;
     target.reported.applied = false;
-    reportError("spoof/apply", stderr.trim().slice(-2000) || "live_location.py exited without applying");
+    // A locked iPhone is the customer's to unlock, not a bug to report.
+    if (!isExpectedSpoofFailure(stderr)) {
+      reportError("spoof/apply", stderr.trim().slice(-2000) || "live_location.py exited without applying");
+    }
     sendSyncStatus(humanizePmd3Error(stderr), true, target.loc);
   });
 
