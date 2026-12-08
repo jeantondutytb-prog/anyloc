@@ -1,13 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { isSiteUrlOAuthFallback } from "@/lib/oauth";
 import {
-  isOnboardingExperimentEnabled,
-  ONBOARDING_VARIANT_COOKIE,
-  ONBOARDING_VARIANT_MAX_AGE,
-  parseOnboardingVariant,
-  pickOnboardingVariant,
-} from "@/lib/onboarding-experiment";
-import {
   isPricingExperimentEnabled,
   parsePricingVariant,
   pickPricingVariant,
@@ -40,15 +33,6 @@ export async function proxy(request: NextRequest) {
   if (newVariant) {
     request.cookies.set(PRICING_VARIANT_COOKIE, newVariant);
   }
-  // Same for the onboarding A/B test, drawn independently of the price grid.
-  const newOnboardingVariant =
-    isOnboardingExperimentEnabled() &&
-    !parseOnboardingVariant(request.cookies.get(ONBOARDING_VARIANT_COOKIE)?.value)
-      ? pickOnboardingVariant()
-      : null;
-  if (newOnboardingVariant) {
-    request.cookies.set(ONBOARDING_VARIANT_COOKIE, newOnboardingVariant);
-  }
   // And for the checkout price display (per day or per month).
   const newPriceDisplayVariant =
     isPriceDisplayExperimentEnabled() &&
@@ -68,14 +52,6 @@ export async function proxy(request: NextRequest) {
     response.cookies.set(PRICING_VARIANT_COOKIE, newVariant, {
       path: "/",
       maxAge: PRICING_VARIANT_MAX_AGE,
-      sameSite: "lax",
-    });
-  }
-
-  if (newOnboardingVariant) {
-    response.cookies.set(ONBOARDING_VARIANT_COOKIE, newOnboardingVariant, {
-      path: "/",
-      maxAge: ONBOARDING_VARIANT_MAX_AGE,
       sameSite: "lax",
     });
   }

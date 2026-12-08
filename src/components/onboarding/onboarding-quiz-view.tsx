@@ -589,7 +589,7 @@ function ReadyScreen({
 }
 
 /**
- * The quiz onboarding (B side of lib/onboarding-experiment), after signup:
+ * The quiz onboarding (see lib/onboarding-experiment), after signup:
  * destination, questions while the position "gets ready", a checklist built
  * from the answers, the teleport, then the checkout with the recommended plan.
  */
