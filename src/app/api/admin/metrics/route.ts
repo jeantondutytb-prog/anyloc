@@ -11,7 +11,11 @@ const VALID_PERIODS = new Set(["today", "yesterday", "week", "30d", "90d"]);
 
 export async function GET(request: Request) {
   const user = await getAuthenticatedUser();
-  if (!user || !isAdminEmail(user.email)) {
+  if (
+    !user ||
+    !user.email_confirmed_at ||
+    !isAdminEmail(user.email)
+  ) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
