@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 
 export function RevenueChart({
   data,
@@ -9,6 +9,9 @@ export function RevenueChart({
   data: { date: string; amount: number }[];
   label: string;
 }) {
+  const id = useId();
+  const gradientId = `chart-${id}`;
+  const lineGradientId = `line-${id}`;
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
   if (!data.length) {
@@ -54,11 +57,11 @@ export function RevenueChart({
         onMouseLeave={() => setHoveredIndex(null)}
       >
         <defs>
-          <linearGradient id="chart-gradient" x1="0" y1="0" x2="0" y2="1">
+          <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#a855f7" stopOpacity="0.3" />
             <stop offset="100%" stopColor="#a855f7" stopOpacity="0" />
           </linearGradient>
-          <linearGradient id="line-gradient" x1="0" y1="0" x2="1" y2="0">
+          <linearGradient id={lineGradientId} x1="0" y1="0" x2="1" y2="0">
             <stop offset="0%" stopColor="#a855f7" />
             <stop offset="100%" stopColor="#ec4899" />
           </linearGradient>
@@ -83,8 +86,8 @@ export function RevenueChart({
           );
         })}
 
-        <path d={areaPath} fill="url(#chart-gradient)" />
-        <path d={linePath} fill="none" stroke="url(#line-gradient)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d={areaPath} fill={`url(#${gradientId})`} />
+        <path d={linePath} fill="none" stroke={`url(#${lineGradientId})`} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
 
         {points.map((p, i) => (
           <circle key={i} cx={p.x} cy={p.y} r={hoveredIndex === i ? 5 : 3} fill={hoveredIndex === i ? "#ec4899" : "#a855f7"} />

@@ -19,13 +19,22 @@ export type AdminMetrics = {
 // Period helpers (Europe/Paris)
 // ---------------------------------------------------------------------------
 
-function parisDate(d: Date): Date {
-  const str = d.toLocaleDateString("en-CA", { timeZone: "Europe/Paris" });
-  return new Date(str + "T00:00:00+01:00");
+function midnightParis(d: Date): Date {
+  const dateStr = d.toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" });
+  const noonUtc = new Date(dateStr + "T12:00:00Z");
+  const parisHour = Number(
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Europe/Paris",
+      hour: "numeric",
+      hour12: false,
+    }).format(noonUtc)
+  );
+  const offsetHours = parisHour - 12;
+  return new Date(new Date(dateStr + "T00:00:00Z").getTime() - offsetHours * 3_600_000);
 }
 
 function startOfToday(): Date {
-  return parisDate(new Date());
+  return midnightParis(new Date());
 }
 
 export function getPeriodRange(period: string): { from: Date; to: Date } {
