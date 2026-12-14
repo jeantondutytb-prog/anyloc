@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import type { AdminMetrics } from "@/lib/admin-metrics";
 import { MetricCard } from "./metric-card";
 import { RevenueChart } from "./revenue-chart";
@@ -36,28 +36,33 @@ export function AdminDashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [lastUpdated, setLastUpdated] = useState<string | null>(null);
-
-  const fetchMetrics = useCallback(async (p: string) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await fetch(`/api/admin/metrics?period=${p}`);
-      if (!res.ok) throw new Error(`Erreur ${res.status}`);
-      const data = await res.json();
-      setMetrics(data);
-      setLastUpdated(
-        new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })
-      );
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Erreur inconnue");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const [fetchKey, setFetchKey] = useState(0);
 
   useEffect(() => {
-    fetchMetrics(period);
-  }, [period, fetchMetrics]);
+    let cancelled = false;
+
+    fetch(`/api/admin/metrics?period=${period}`)
+      .then((res) => {
+        if (!res.ok) throw new Error(`Erreur ${res.status}`);
+        return res.json();
+      })
+      .then((data) => {
+        if (cancelled) return;
+        setMetrics(data);
+        setLastUpdated(
+          new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })
+        );
+        setError(null);
+        setLoading(false);
+      })
+      .catch((e) => {
+        if (cancelled) return;
+        setError(e instanceof Error ? e.message : "Erreur inconnue");
+        setLoading(false);
+      });
+
+    return () => { cancelled = true; };
+  }, [period, fetchKey]);
 
   return (
     <div className="mx-auto max-w-lg px-4 py-6 sm:max-w-2xl">
@@ -71,7 +76,7 @@ export function AdminDashboard() {
             </span>
           )}
           <button
-            onClick={() => fetchMetrics(period)}
+            onClick={() => { setLoading(true); setFetchKey((k) => k + 1); }}
             className="ml-auto text-zinc-400 transition-colors hover:text-white"
             aria-label="Rafraîchir"
           >
@@ -88,7 +93,7 @@ export function AdminDashboard() {
         {PERIODS.map(({ key, label }) => (
           <button
             key={key}
-            onClick={() => setPeriod(key)}
+            onClick={() => { setLoading(true); setPeriod(key); }}
             className={`whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
               period === key
                 ? "bg-purple-600 text-white"
