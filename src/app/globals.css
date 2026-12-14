@@ -16,6 +16,15 @@
   --brand-orange: #fb923c;
 }
 
+.admin-dark {
+  --background: #09090b;
+  --foreground: #fafafa;
+  --surface: #18181b;
+  --surface-muted: #27272a;
+  --border: #3f3f46;
+  --muted: #a1a1aa;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-logo-background: var(--logo-background);
