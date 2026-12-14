@@ -7,14 +7,23 @@ import { RevenueChart } from "./revenue-chart";
 import { FunnelBars } from "./funnel-bars";
 
 const PERIODS = [
-  { key: "today", label: "Aujourd'hui" },
+  { key: "today", label: "Auj." },
   { key: "yesterday", label: "Hier" },
-  { key: "week", label: "Semaine" },
+  { key: "week", label: "7j" },
   { key: "30d", label: "30j" },
   { key: "90d", label: "90j" },
 ] as const;
 
 function formatEur(n: number): string {
+  return new Intl.NumberFormat("fr-FR", {
+    style: "currency",
+    currency: "EUR",
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  }).format(n);
+}
+
+function formatEurDecimal(n: number): string {
   return new Intl.NumberFormat("fr-FR", {
     style: "currency",
     currency: "EUR",
@@ -26,11 +35,16 @@ function formatNum(n: number): string {
   return new Intl.NumberFormat("fr-FR").format(n);
 }
 
-function SkeletonCard() {
-  return <div className="h-[120px] animate-pulse rounded-2xl bg-zinc-800" />;
+function Skeleton({ h }: { h: string }) {
+  return (
+    <div
+      className="animate-pulse rounded-xl bg-zinc-900/60"
+      style={{ height: h }}
+    />
+  );
 }
 
-export function AdminDashboard() {
+export function AdminDashboard({ userName }: { userName?: string }) {
   const [period, setPeriod] = useState("today");
   const [metrics, setMetrics] = useState<AdminMetrics | null>(null);
   const [loading, setLoading] = useState(true);
@@ -50,7 +64,10 @@ export function AdminDashboard() {
         if (cancelled) return;
         setMetrics(data);
         setLastUpdated(
-          new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })
+          new Date().toLocaleTimeString("fr-FR", {
+            hour: "2-digit",
+            minute: "2-digit",
+          }),
         );
         setError(null);
         setLoading(false);
@@ -61,43 +78,63 @@ export function AdminDashboard() {
         setLoading(false);
       });
 
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [period, fetchKey]);
 
   return (
-    <div className="mx-auto max-w-lg px-4 py-6 sm:max-w-2xl">
-      {/* Header */}
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-white">Bienvenue 👋</h1>
-        <div className="mt-3 flex items-center gap-2">
+    <div className="mx-auto max-w-lg px-4 pb-12 pt-[env(safe-area-inset-top,20px)] sm:max-w-xl">
+      {/* Header row */}
+      <div className="mb-5 flex items-center justify-between">
+        <h1 className="text-lg font-semibold text-white">
+          {userName ? `Bonjour ${userName}` : "Anyloc"}
+        </h1>
+        <div className="flex items-center gap-3">
           {lastUpdated && (
-            <span className="text-xs text-zinc-500">
-              Mis à jour {lastUpdated}
+            <span className="text-[11px] tabular-nums text-zinc-600">
+              {lastUpdated}
             </span>
           )}
           <button
-            onClick={() => { setLoading(true); setFetchKey((k) => k + 1); }}
-            className="ml-auto text-zinc-400 transition-colors hover:text-white"
-            aria-label="Rafraîchir"
+            onClick={() => {
+              setLoading(true);
+              setFetchKey((k) => k + 1);
+            }}
+            className="text-zinc-500 transition-colors active:text-white"
+            aria-label="Rafraichir"
           >
-            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg
+              className="h-4 w-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
               <path d="M21 12a9 9 0 1 1-2.63-6.37" strokeLinecap="round" />
-              <path d="M21 3v6h-6" strokeLinecap="round" strokeLinejoin="round" />
+              <path
+                d="M21 3v6h-6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
             </svg>
           </button>
         </div>
       </div>
 
-      {/* Period pills */}
-      <div className="mb-6 flex gap-2 overflow-x-auto pb-1">
+      {/* Period selector */}
+      <div className="mb-5 flex gap-1">
         {PERIODS.map(({ key, label }) => (
           <button
             key={key}
-            onClick={() => { setLoading(true); setPeriod(key); }}
-            className={`whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
+            onClick={() => {
+              setLoading(true);
+              setPeriod(key);
+            }}
+            className={`rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors ${
               period === key
-                ? "bg-purple-600 text-white"
-                : "bg-zinc-800 text-zinc-400 hover:bg-zinc-700"
+                ? "bg-white text-black"
+                : "text-zinc-500 active:text-zinc-300"
             }`}
           >
             {label}
@@ -106,113 +143,98 @@ export function AdminDashboard() {
       </div>
 
       {error && (
-        <div className="mb-4 rounded-xl bg-red-900/30 px-4 py-3 text-sm text-red-300">
+        <div className="mb-4 rounded-lg bg-red-950/40 px-3 py-2.5 text-[13px] text-red-400">
           {error}
         </div>
       )}
 
       {loading && !metrics ? (
-        <div className="space-y-4">
-          <div className="h-[200px] animate-pulse rounded-2xl bg-zinc-800" />
-          <div className="grid grid-cols-2 gap-3">
-            <SkeletonCard />
-            <SkeletonCard />
-            <SkeletonCard />
-            <SkeletonCard />
+        <div className="space-y-3">
+          <Skeleton h="180px" />
+          <div className="grid grid-cols-2 gap-2">
+            <Skeleton h="72px" />
+            <Skeleton h="72px" />
+            <Skeleton h="72px" />
+            <Skeleton h="72px" />
           </div>
         </div>
       ) : metrics ? (
-        <div className="space-y-6">
-          {/* Revenue big number */}
-          <div className="rounded-2xl bg-zinc-900 p-5">
-            <p className="text-sm text-zinc-400">Revenu sur la période</p>
-            <p className="mt-1 text-4xl font-bold text-white">
+        <div className="space-y-3">
+          {/* Revenue hero */}
+          <div className="rounded-xl bg-zinc-900/80 px-4 py-4">
+            <div className="flex items-baseline justify-between">
+              <span className="text-[13px] font-medium text-zinc-500">
+                Revenu
+              </span>
+              <span className="text-[11px] tabular-nums text-zinc-600">
+                MRR {formatEurDecimal(metrics.mrr)}
+              </span>
+            </div>
+            <p className="mt-1 text-[32px] font-semibold tracking-tight text-white">
               {formatEur(metrics.revenue.total)}
             </p>
-            <div className="mt-4">
-              <RevenueChart data={metrics.revenue.byDay} label="Revenu par jour" />
+            <div className="mt-3">
+              <RevenueChart data={metrics.revenue.byDay} />
             </div>
           </div>
 
-          {/* KPI grid */}
-          <div className="grid grid-cols-2 gap-3">
-            <MetricCard
-              label="MRR"
-              value={formatEur(metrics.mrr)}
-              icon="💰"
-              color="#a855f7"
-            />
+          {/* KPIs */}
+          <div className="grid grid-cols-2 gap-2">
             <MetricCard
               label="Abos actifs"
               value={formatNum(metrics.subscriptions.active)}
-              icon="✅"
-              color="#22c55e"
             />
             <MetricCard
-              label="Nouveaux abos"
+              label="Nouveaux"
               value={formatNum(metrics.subscriptions.new)}
-              icon="🆕"
-              color="#3b82f6"
             />
             <MetricCard
-              label="Résiliations"
+              label="Resiliations"
               value={formatNum(metrics.subscriptions.churned)}
-              icon="❌"
-              color="#ef4444"
+            />
+            <MetricCard
+              label="Utilisateurs"
+              value={formatNum(metrics.users.total)}
+              sub={`${formatNum(metrics.users.new)} nouveaux`}
             />
           </div>
 
-          {/* Users grid */}
-          <div>
-            <h2 className="mb-3 text-lg font-semibold text-zinc-300">Utilisateurs</h2>
-            <div className="grid grid-cols-2 gap-3">
-              <MetricCard
-                label="Total"
-                value={formatNum(metrics.users.total)}
-                icon="👥"
-                color="#a855f7"
-              />
-              <MetricCard
-                label="Nouveaux"
-                value={formatNum(metrics.users.new)}
-                icon="➕"
-                color="#3b82f6"
-              />
-              <MetricCard
-                label="iOS"
-                value={formatNum(metrics.users.ios)}
-                icon="🍎"
-                color="#6366f1"
-              />
-              <MetricCard
-                label="Android"
-                value={formatNum(metrics.users.android)}
-                icon="🤖"
-                color="#22c55e"
-              />
-            </div>
+          {/* Devices */}
+          <div className="grid grid-cols-2 gap-2">
+            <MetricCard
+              label="iOS"
+              value={formatNum(metrics.users.ios)}
+            />
+            <MetricCard
+              label="Android"
+              value={formatNum(metrics.users.android)}
+            />
           </div>
 
           {/* Funnel */}
           {metrics.funnel.length > 0 && (
-            <div>
-              <h2 className="mb-3 text-lg font-semibold text-zinc-300">
-                Entonnoir de conversion
-              </h2>
-              <FunnelBars steps={metrics.funnel} />
-            </div>
+            <FunnelBars steps={metrics.funnel} />
           )}
 
           {/* Visitors */}
           {metrics.visitors.byDay.length > 0 && (
-            <div className="rounded-2xl bg-zinc-900 p-5">
-              <div className="mb-2 flex items-center justify-between">
-                <p className="text-sm text-zinc-400">Visiteurs</p>
-                <p className="text-2xl font-bold text-white">
+            <div className="rounded-xl bg-zinc-900/80 px-4 py-4">
+              <div className="flex items-baseline justify-between">
+                <span className="text-[13px] font-medium text-zinc-500">
+                  Visiteurs
+                </span>
+                <span className="text-2xl font-semibold tracking-tight text-white">
                   {formatNum(metrics.visitors.total)}
-                </p>
+                </span>
               </div>
-              <RevenueChart data={metrics.visitors.byDay.map((d) => ({ date: d.date, amount: d.count }))} label="Visiteurs par jour" />
+              <div className="mt-3">
+                <RevenueChart
+                  data={metrics.visitors.byDay.map((d) => ({
+                    date: d.date,
+                    amount: d.count,
+                  }))}
+                />
+              </div>
             </div>
           )}
         </div>

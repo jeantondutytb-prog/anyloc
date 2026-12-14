@@ -10,31 +10,33 @@ export function FunnelBars({
   const max = steps[0].count || 1;
 
   return (
-    <div className="space-y-3 rounded-2xl bg-zinc-900 p-5">
+    <div className="space-y-2.5 rounded-xl bg-zinc-900/80 px-4 py-3.5">
       {steps.map((s, i) => {
         const pct = max > 0 ? (s.count / max) * 100 : 0;
-        const convPct = i > 0 && steps[i - 1].count > 0
-          ? ((s.count / steps[i - 1].count) * 100).toFixed(1)
-          : null;
+        const convPct =
+          i > 0 && steps[i - 1].count > 0
+            ? ((s.count / steps[i - 1].count) * 100).toFixed(0)
+            : null;
 
         return (
           <div key={s.step}>
-            <div className="mb-1 flex items-center justify-between text-sm">
-              <span className="text-zinc-300">{s.step}</span>
-              <span className="text-zinc-400">
+            <div className="mb-1 flex items-center justify-between text-[13px]">
+              <span className="text-zinc-400">{s.step}</span>
+              <span className="tabular-nums text-zinc-500">
                 {s.count.toLocaleString("fr-FR")}
                 {convPct && (
-                  <span className="ml-2 text-xs text-zinc-500">({convPct}%)</span>
+                  <span className="ml-1.5 text-[11px] text-zinc-600">
+                    {convPct}%
+                  </span>
                 )}
               </span>
             </div>
-            <div className="h-3 w-full overflow-hidden rounded-full bg-zinc-800">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
               <div
-                className="h-full rounded-full transition-all duration-500"
+                className="h-full rounded-full bg-white transition-all duration-500"
                 style={{
                   width: `${pct}%`,
-                  background: `linear-gradient(90deg, #a855f7, #ec4899)`,
-                  opacity: 1 - i * 0.15,
+                  opacity: 1 - i * 0.2,
                 }}
               />
             </div>
