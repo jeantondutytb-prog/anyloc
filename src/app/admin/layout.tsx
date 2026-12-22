@@ -32,8 +32,9 @@ export default async function AdminLayout({
   }
 
   return (
-    // The visit recorders (Clarity, PostHog) must not read the clients' emails.
-    <div data-clarity-mask="true" className={`${jakarta.className} ph-no-capture min-h-dvh bg-[#0a0912] pb-16 text-[#f4f3fa]`}>
+    // The visit recorders (Clarity, PostHog, Amplitude) do not load here (see third-party-off.ts), but they
+    // keep running when coming from another page: these marks hide the clients' emails from them.
+    <div data-clarity-mask="true" data-amp-mask="" className={`${jakarta.className} ph-no-capture amp-block min-h-dvh bg-[#0a0912] pb-16 text-[#f4f3fa]`}>
       {/* The site behind is light: it would show when scrolling past the end. */}
       <style>{"html,body{background:#0a0912}"}</style>
       <Header />
