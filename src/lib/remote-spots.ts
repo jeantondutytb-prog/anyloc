@@ -76,3 +76,15 @@ export const REMOTE_SPOTS: RemoteSpot[] = [
   { name: "DXB Dubai", country: "Émirats", lat: 25.2532, lng: 55.3657, category: "aeroports", emoji: "✈️" },
   { name: "Heathrow", country: "Royaume-Uni", lat: 51.47, lng: -0.4543, category: "aeroports", emoji: "✈️" },
 ];
+
+/** Ready-made "Mes lieux" of the filming version /app/v3 (from OpenStreetMap). */
+export const FILMING_PLACES: { name: string; lat: number; lng: number }[] = [
+  { name: "Orly, sur la piste ✈️", lat: 48.72416, lng: 2.36582 },
+  { name: "Pelouse du Parc ⚽️", lat: 48.84143, lng: 2.25307 },
+  { name: "Boîte de nuit 🪩", lat: 48.88415, lng: 2.3322 },
+  { name: "Prison 🚔", lat: 48.6379, lng: 2.37544 },
+  { name: "Enclos des lions 🦁", lat: 48.83108, lng: 2.41959 },
+  { name: "Maternité 👶", lat: 48.8381, lng: 2.33759 },
+  { name: "En pleine mer 🌊", lat: 43.292, lng: 5.34 },
+  { name: "Dubai Marina 🇦🇪", lat: 25.0805, lng: 55.1403 },
+];
