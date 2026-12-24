@@ -5,8 +5,8 @@ import { usePathname } from "next/navigation";
 import { MessageCircle } from "lucide-react";
 import { openCrispChat } from "@/components/crisp/crisp-loader";
 
-/** Pages where the chat bubble covers the content (the onboarding phone). */
-const HIDDEN_PATH_PREFIXES = ["/onboarding"];
+/** Pages where the chat bubble covers the content (the onboarding phone, the admin tabs). */
+const HIDDEN_PATH_PREFIXES = ["/onboarding", "/admin"];
 /** The iPhone remote: the bubble sits on the "Définir cette position" button. */
 const HIDDEN_PATHS = ["/app", "/app/v1", "/app/v2"];
 
