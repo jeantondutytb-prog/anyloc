@@ -25,7 +25,8 @@ final class FilmingTests: XCTestCase {
     // MARK: - Scenes
 
     func testAnyloc() throws {
-        let app = XCUIApplication()
+        // By bundle id: going through Xcode's launcher times out on a slow Mac.
+        let app = XCUIApplication(bundleIdentifier: "io.anyloc.app")
         app.launchArguments = ["-UIPreviewHome"]
         for destination in destinations {
             app.launch()
@@ -59,11 +60,18 @@ final class FilmingTests: XCTestCase {
             let button = maps.buttons[label].firstMatch
             if button.exists { button.tap(); wait(1.5) }
         }
+        // Location for Plans, then for its widgets: the second one shows up late.
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        for label in ["Autoriser lorsque l’app est active", "Allow While Using App"] {
-            let button = springboard.buttons[label].firstMatch
-            if button.exists { button.tap(); wait(1.5) }
+        for _ in 1...2 {
+            let allow = springboard.alerts.buttons.matching(
+                NSPredicate(format: "label BEGINSWITH 'Autoriser' OR label BEGINSWITH 'Allow'")).firstMatch
+            if allow.waitForExistence(timeout: 12) { allow.tap(); wait(2) }
         }
+        maps.activate()
+        wait(2)
+        let grabber = maps.buttons["Card grabber"].firstMatch
+        if grabber.exists { grabber.swipeDown() }
+        wait(1)
         try? maps.debugDescription.write(to: signals.appendingPathComponent("plans-ui.txt"),
                                          atomically: true, encoding: .utf8)
 
@@ -92,7 +100,7 @@ final class FilmingTests: XCTestCase {
 
     private func pick(_ spot: String, in category: String, app: XCUIApplication) {
         let explore = app.buttons["Explorer"]
-        _ = explore.waitForExistence(timeout: 20)
+        _ = explore.waitForExistence(timeout: 90)
         explore.tap()
         wait(0.6)
         app.buttons[category].firstMatch.tap()
@@ -107,9 +115,7 @@ final class FilmingTests: XCTestCase {
 
     /// Centres Plans on the blue dot, so the map goes with it when it moves.
     private func follow(_ maps: XCUIApplication) {
-        let tracking = maps.buttons.matching(NSPredicate(
-            format: "identifier CONTAINS[c] 'tracking' OR label CONTAINS[c] 'suivi' OR label CONTAINS[c] 'tracking'"
-        )).firstMatch
+        let tracking = maps.buttons["UserLocationButton"].firstMatch
         if tracking.exists { tracking.tap() } else { note("bouton-suivi-introuvable") }
     }
 

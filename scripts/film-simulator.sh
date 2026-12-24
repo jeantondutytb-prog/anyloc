@@ -48,6 +48,13 @@ for app in io.anyloc.app com.apple.Maps; do
   xcrun simctl privacy "$UDID" grant location "$app" || true
 done
 
+# The first launches are very slow on a fresh simulator: do them off camera.
+for app in io.anyloc.app com.apple.Maps; do
+  xcrun simctl launch "$UDID" "$app" -UIPreviewHome || true
+  sleep 25
+  xcrun simctl terminate "$UDID" "$app" || true
+done
+
 # Answers the requests of FilmingTests.swift.
 watch_requests() {
   local recorder="" file request

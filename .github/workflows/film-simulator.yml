@@ -27,10 +27,17 @@ jobs:
     timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
+        id: idevice
         with:
           path: apps/ios/Vendor
           key: idevice-${{ hashFiles('scripts/build-idevice-ios.sh') }}
+      - run: ./scripts/build-idevice-ios.sh
+      - uses: actions/cache/save@v4
+        if: steps.idevice.outputs.cache-hit != 'true'
+        with:
+          path: apps/ios/Vendor
+          key: ${{ steps.idevice.outputs.cache-primary-key }}
       - run: brew install xcodegen ffmpeg
       - name: Film
         shell: bash
@@ -39,6 +46,7 @@ jobs:
         if: always()
         run: |
           mkdir -p apps/video/assets/simulator
+          grep -E "error:|Test Case" film.log | tail -n 30 || true
           tail -n 150 film.log > apps/video/assets/simulator/film.log || true
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

@@ -22,5 +22,6 @@ schemes:
         Filming: [test]
     test:
       config: Debug
+      debugEnabled: false
       targets:
         - Filming
