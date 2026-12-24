@@ -48,7 +48,8 @@ async function warmTiles(
   map: maplibregl.Map,
   lat: number,
   lng: number,
-  timeoutMs = WARM_TIMEOUT_MS
+  timeoutMs = WARM_TIMEOUT_MS,
+  minZoom = 10
 ) {
   const source = map.getSource("openmaptiles") as
     | maplibregl.VectorTileSource
@@ -58,7 +59,7 @@ async function warmTiles(
 
   const urls: string[] = [];
   const latRad = (lat * Math.PI) / 180;
-  for (let z = 10; z <= 14; z++) {
+  for (let z = minZoom; z <= 14; z++) {
     const n = 2 ** z;
     const cx = Math.floor(((lng + 180) / 360) * n);
     const cy = Math.floor(
@@ -192,6 +193,8 @@ export default function RemoteMap({
   recenterKey,
   landingKey,
   onCameraMoving,
+  instant = false,
+  warmPlaces,
 }: {
   place: Place;
   showPin: boolean;
@@ -203,6 +206,10 @@ export default function RemoteMap({
   landingKey: number;
   /** The camera starts (true) or ends (false) a glide, flight or descent. */
   onCameraMoving?: (moving: boolean) => void;
+  /** Cut straight to the place, without any flight (/app/v3). */
+  instant?: boolean;
+  /** Places preloaded at street level, so an instant cut shows them at once. */
+  warmPlaces?: Place[];
 }) {
   // Style, glyphs and tiles all come from there: open the connection early.
   preconnect("https://tiles.openfreemap.org", { crossOrigin: "anonymous" });
@@ -327,6 +334,10 @@ export default function RemoteMap({
       void warmTiles(map, place.lat, place.lng);
       return;
     }
+    if (instant) {
+      map.jumpTo({ center: target, zoom: STREET_ZOOM, pitch: STREET_PITCH });
+      return;
+    }
     const far =
       map.getCenter().distanceTo(new maplibregl.LngLat(place.lng, place.lat)) >
       20_000;
@@ -370,7 +381,27 @@ export default function RemoteMap({
       cancelled = true;
       container.style.opacity = "1";
     };
-  }, [place.lat, place.lng, recenterKey]);
+  }, [place.lat, place.lng, recenterKey, instant]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !warmPlaces?.length) return;
+    let cancelled = false;
+    // One place at a time: the visible map keeps priority.
+    const warmAll = async () => {
+      for (const { lat, lng } of warmPlaces) {
+        if (cancelled) return;
+        await warmTiles(map, lat, lng, WARM_TIMEOUT_MS, 14);
+      }
+    };
+    const start = () => void warmAll();
+    if (map.loaded()) start();
+    else map.once("load", start);
+    return () => {
+      cancelled = true;
+      map.off("load", start);
+    };
+  }, [warmPlaces]);
 
   // Landing after a teleport: jump high above (hidden by the card), then descend.
   useEffect(() => {
