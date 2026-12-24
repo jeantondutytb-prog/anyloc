@@ -1,0 +1,67 @@
+✓ idevice déjà compilé (d32c8189c51c2789496b0768039419c3705498c3)
+⚙️  Generating plists...
+⚙️  Generating project...
+⚙️  Writing project...
+Created project at /Users/runner/work/anyloc/anyloc/apps/ios/AnylocFilming.xcodeproj
+→ com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro / com.apple.CoreSimulator.SimRuntime.iOS-26-5
+io.anyloc.app: 13873
+com.apple.Maps: 14859
+Recording completed. Writing to disk.
+
+Wrote video to: /tmp/anyloc-filming/anyloc-dubai.mov
+Recording completed. Writing to disk.
+
+Wrote video to: /tmp/anyloc-filming/anyloc-miami.mov
+Recording completed. Writing to disk.
+
+Wrote video to: /tmp/anyloc-filming/anyloc-newyork.mov
+Recording completed. Writing to disk.
+
+Wrote video to: /tmp/anyloc-filming/plans-dubai.mov
+Recording completed. Writing to disk.
+
+Wrote video to: /tmp/anyloc-filming/plans-miami.mov
+Recording completed. Writing to disk.
+
+Wrote video to: /tmp/anyloc-filming/plans-newyork.mov
+    t =    44.72s     Requesting snapshot of accessibility hierarchy for app with pid 11107
+    t =    44.85s Open com.apple.Maps
+    t =    44.85s     Activate com.apple.Maps
+    t =    44.91s         Wait for com.apple.Maps to idle
+    t =    46.95s Checking existence of `"Card grabber" Button`
+    t =    46.97s Swipe down "Card grabber" Button
+    t =    46.97s     Wait for com.apple.Maps to idle
+    t =    46.98s     Find the "Card grabber" Button
+    t =    47.00s     Check for interrupting elements affecting "Card grabber" Button
+    t =    47.11s     Synthesize event
+    t =    47.39s     Wait for com.apple.Maps to idle
+    t =    49.11s Requesting snapshot of accessibility hierarchy for app with pid 28725
+    t =    49.99s Requesting snapshot of accessibility hierarchy for app with pid 28725
+    t =    50.11s Setting simulated location to <+48.88670000,+2.34310000> +/- 0.00m (speed -1.00 mps / course -1.00) @ 24/12/2026 17:19:40 heure moyenne de Greenwich
+    t =    54.13s Checking existence of `"UserLocationButton" Button`
+    t =    67.27s Setting simulated location to <+25.19720000,+55.27440000> +/- 0.00m (speed -1.00 mps / course -1.00) @ 24/12/2026 17:25:12 heure moyenne de Greenwich
+    t =    87.67s Setting simulated location to <+48.88670000,+2.34310000> +/- 0.00m (speed -1.00 mps / course -1.00) @ 24/12/2026 17:19:40 heure moyenne de Greenwich
+    t =    92.11s Checking existence of `"UserLocationButton" Button`
+    t =    98.72s Setting simulated location to <+25.79070000,-80.13000000> +/- 0.00m (speed -1.00 mps / course -1.00) @ 24/12/2026 17:25:44 heure moyenne de Greenwich
+    t =   116.11s Setting simulated location to <+48.88670000,+2.34310000> +/- 0.00m (speed -1.00 mps / course -1.00) @ 24/12/2026 17:19:40 heure moyenne de Greenwich
+    t =   120.15s Checking existence of `"UserLocationButton" Button`
+    t =   127.24s Setting simulated location to <+40.75800000,-73.98550000> +/- 0.00m (speed -1.00 mps / course -1.00) @ 24/12/2026 17:26:12 heure moyenne de Greenwich
+    t =   143.39s Tear Down
+Test Case '-[Filming.FilmingTests testPlans]' passed (144.021 seconds).
+Test Suite 'FilmingTests' passed at 2026-12-24 17:26:29.455.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 408.487 (408.493) seconds
+Test Suite 'Filming.xctest' passed at 2026-12-24 17:26:29.457.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 408.487 (408.495) seconds
+Test Suite 'All tests' passed at 2026-12-24 17:26:29.457.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 408.487 (408.496) seconds
+2026-12-24 17:26:32.684 xcodebuild[15482:53921] [MT] IDETestOperationsObserverDebug: 516.362 elapsed -- Testing started completed.
+2026-12-24 17:26:32.685 xcodebuild[15482:53921] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-24 17:26:32.685 xcodebuild[15482:53921] [MT] IDETestOperationsObserverDebug: 516.362 sec, +516.362 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/anyloc/anyloc/apps/ios/build/filming/Logs/Test/Test-Filming-2026.12.24_17-17-50-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
+./scripts/film-simulator.sh: line 28: 15481 Terminated: 15          watch_requests
