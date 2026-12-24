@@ -1,0 +1,17 @@
+{
+  "dubai": [
+    { "from": "Enzo", "text": "FRR T'ES À DUBAÏ ???" },
+    { "from": "Lina", "text": "depuis quand t'es parti toi 😭" },
+    { "from": "Maman", "text": "Tu es où là ??" }
+  ],
+  "miami": [
+    { "from": "Nathan", "text": "wsh t'es à MIAMI ???" },
+    { "from": "Enzo", "text": "t'as rien dit à personne mdrr" },
+    { "from": "Lina", "text": "ramène moi un truc stpp 🥺" }
+  ],
+  "newyork": [
+    { "from": "Elle 💔", "text": "t'es à new york ???" },
+    { "from": "Elle 💔", "text": "avec qui" },
+    { "from": "Elle 💔", "text": "réponds stp" }
+  ]
+}

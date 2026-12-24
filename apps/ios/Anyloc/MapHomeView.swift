@@ -716,6 +716,13 @@ final class MapHomeViewModel: ObservableObject {
     }
 
     private func apply(_ p: SelectedPosition) async throws {
+        #if DEBUG && targetEnvironment(simulator)
+        // Filming in the simulator: no account and no iPhone to move, only the UI plays.
+        if AnylocApp.isUIPreview {
+            try await Task.sleep(nanoseconds: 600_000_000)
+            return
+        }
+        #endif
         let onDevice = OnDeviceLocationService.shared
         if onDevice.hasPairing {
             // No computer: the iPhone moves itself. The sync only keeps the

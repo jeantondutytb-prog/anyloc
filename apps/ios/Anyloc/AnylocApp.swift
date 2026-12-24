@@ -9,7 +9,7 @@ struct AnylocApp: App {
     @State private var hasLaunched = false
 
     /// Debug-only: `-UIPreviewHome` opens the map without signing in, for simulator UI checks.
-    private static var isUIPreview: Bool {
+    static var isUIPreview: Bool {
         #if DEBUG
         ProcessInfo.processInfo.arguments.contains("-UIPreviewHome")
         #else

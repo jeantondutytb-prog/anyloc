@@ -1,0 +1,26 @@
+# Films the app in the iPhone simulator (see scripts/film-simulator.sh).
+# Kept out of project.yml so the shipped project has no test target.
+include: project.yml
+name: AnylocFilming
+targets:
+  Filming:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - Filming
+    dependencies:
+      - target: Anyloc
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.anyloc.filming
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Filming:
+    build:
+      targets:
+        Anyloc: all
+        Filming: [test]
+    test:
+      config: Debug
+      targets:
+        - Filming
