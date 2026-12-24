@@ -1,0 +1,66 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project AnylocFilming.xcodeproj -scheme Filming -configuration Debug -destination id=BD442F09-FC33-43FC-B76D-0FBF0B71C610 -derivedDataPath /Users/runner/work/anyloc/anyloc/apps/ios/build/filming
+
+2026-12-24 16:37:15.645498+0000 Filming-Runner[23930:73968] [Default] Running tests...
+objc[23930]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x109960310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x105770398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'All tests' started at 2026-12-24 16:38:05.536.
+Test Suite 'Filming.xctest' started at 2026-12-24 16:38:05.580.
+Test Suite 'FilmingTests' started at 2026-12-24 16:38:05.580.
+Test Case '-[Filming.FilmingTests testAnyloc]' started.
+    t =     0.00s Start Test at 2026-12-24 16:38:05.581
+    t =     1.88s Set Up
+    t =     1.90s Open io.anyloc.app
+    t =     1.90s     Launch io.anyloc.app
+2026-12-24 16:39:48.696 xcodebuild[22921:71052] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-24 16:39:48.697 xcodebuild[22921:71052] [MT] IDELaunchParametersSnapshot: no debugger version
+/Users/runner/work/anyloc/anyloc/apps/ios/Filming/FilmingTests.swift:31: error: -[Filming.FilmingTests testAnyloc] : Failed to launch <XCUIApplicationImpl: 0x105bf7dc0 io.anyloc.app at /Users/runner/work/anyloc/anyloc/apps/ios/build/filming/Build/Products/Debug-iphonesimulator/Anyloc.app> via Xcode: Timed out while launching application via Xcode.
+    t =    63.80s Tear Down
+Test Case '-[Filming.FilmingTests testAnyloc]' failed (69.226 seconds).
+Test Case '-[Filming.FilmingTests testPlans]' started.
+    t =     0.00s Start Test at 2026-12-24 16:39:14.816
+    t =     0.18s Set Up
+    t =     0.19s         Setting simulated location to <+48.88670000,+2.34310000> +/- 0.00m (speed -1.00 mps / course -1.00) @ 24/12/2026 16:38:05 heure moyenne de Greenwich
+    t =     0.20s         Open com.apple.Maps
+    t =     0.20s             Launch com.apple.Maps
+    t =    21.07s                 Setting up automation session
+    t =    21.31s                 Wait for com.apple.Maps to idle
+    t =    27.35s         Checking existence of `"Continuer" Button`
+    t =    27.94s         Checking existence of `"Continue" Button`
+    t =    28.42s         Checking existence of `"Pas maintenant" Button`
+    t =    28.65s         Checking existence of `"Not Now" Button`
+    t =    28.81s         Checking existence of `"OK" Button`
+    t =    28.94s         Checking existence of `"Autoriser lorsque l’app est active" Button`
+    t =    35.27s         Checking existence of `"Allow While Using App" Button`
+    t =    35.56s         Requesting snapshot of accessibility hierarchy for app with pid 24539
+    t =    36.26s         Requesting snapshot of accessibility hierarchy for app with pid 24539
+    t =    36.37s         Setting simulated location to <+48.88670000,+2.34310000> +/- 0.00m (speed -1.00 mps / course -1.00) @ 24/12/2026 16:38:05 heure moyenne de Greenwich
+    t =    40.41s         Checking existence of `Button (First Match)`
+    t =    59.32s         Setting simulated location to <+25.19720000,+55.27440000> +/- 0.00m (speed -1.00 mps / course -1.00) @ 24/12/2026 16:40:14 heure moyenne de Greenwich
+    t =    80.36s         Setting simulated location to <+48.88670000,+2.34310000> +/- 0.00m (speed -1.00 mps / course -1.00) @ 24/12/2026 16:38:05 heure moyenne de Greenwich
+    t =    84.40s         Checking existence of `Button (First Match)`
+    t =   115.45s         Checking existence of `Button (First Match)` (retry 1)
+    t =   146.48s         Checking existence of `Button (First Match)` (retry 2)
+/Users/runner/work/anyloc/anyloc/apps/ios/Filming/FilmingTests.swift:113: error: -[Filming.FilmingTests testPlans] : Failed to get matching snapshots: Timed out while evaluating UI query.
+    t =   176.55s Tear Down
+Test Case '-[Filming.FilmingTests testPlans]' failed (176.908 seconds).
+Test Suite 'FilmingTests' failed at 2026-12-24 16:42:11.722.
+	 Executed 2 tests, with 2 failures (0 unexpected) in 246.134 (246.142) seconds
+Test Suite 'Filming.xctest' failed at 2026-12-24 16:42:11.723.
+	 Executed 2 tests, with 2 failures (0 unexpected) in 246.134 (246.143) seconds
+Test Suite 'All tests' failed at 2026-12-24 16:42:11.723.
+	 Executed 2 tests, with 2 failures (0 unexpected) in 246.134 (246.187) seconds
+2026-12-24 16:43:25.046 xcodebuild[22921:71052] [MT] IDETestOperationsObserverDebug: 404.540 elapsed -- Testing started completed.
+2026-12-24 16:43:25.052 xcodebuild[22921:71052] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-24 16:43:25.052 xcodebuild[22921:71052] [MT] IDETestOperationsObserverDebug: 404.540 sec, +404.540 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/anyloc/anyloc/apps/ios/build/filming/Logs/Test/Test-Filming-2026.12.24_16-36-32-+0000.xcresult
+
+Failing tests:
+	FilmingTests.testAnyloc()
+	FilmingTests.testPlans()
+
+** TEST EXECUTE FAILED **
+
+Testing started
