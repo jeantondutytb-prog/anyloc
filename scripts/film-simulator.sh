@@ -1,14 +1,12 @@
 #!/usr/bin/env bash
 # Films the TikTok scenes in the iPhone simulator (Mac only):
 #   anyloc-<ville>.mp4  the Anyloc app teleporting from Paris
-#   plans-<ville>.mp4   Apple Maps following the simulated position, then the messages
 # Usage: ./scripts/film-simulator.sh <output folder>
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="$(mkdir -p "$1" && cd "$1" && pwd)"
 SIGNALS=/tmp/anyloc-filming
-NOTIFS="$ROOT/apps/video/scripts/notifs.json"
 DERIVED="$ROOT/apps/ios/build/filming"
 
 rm -rf "$SIGNALS"
@@ -44,16 +42,12 @@ xcrun simctl status_bar "$UDID" override --time 18:14 --dataNetwork wifi --wifiB
 xcodebuild build-for-testing -project AnylocFilming.xcodeproj -scheme Filming -configuration Debug \
   -destination "id=$UDID" -derivedDataPath "$DERIVED" CODE_SIGNING_ALLOWED=NO -quiet
 xcrun simctl install "$UDID" "$DERIVED/Build/Products/Debug-iphonesimulator/Anyloc.app"
-for app in io.anyloc.app com.apple.Maps; do
-  xcrun simctl privacy "$UDID" grant location "$app" || true
-done
+xcrun simctl privacy "$UDID" grant location io.anyloc.app
 
-# The first launches are very slow on a fresh simulator: do them off camera.
-for app in io.anyloc.app com.apple.Maps; do
-  xcrun simctl launch "$UDID" "$app" -UIPreviewHome || true
-  sleep 25
-  xcrun simctl terminate "$UDID" "$app" || true
-done
+# The first launch is very slow on a fresh simulator: do it off camera.
+xcrun simctl launch "$UDID" io.anyloc.app -UIPreviewHome || true
+sleep 25
+xcrun simctl terminate "$UDID" io.anyloc.app || true
 
 # Answers the requests of FilmingTests.swift.
 watch_requests() {
@@ -71,12 +65,6 @@ watch_requests() {
           ;;
         stop-*)
           kill -INT "$recorder" && wait "$recorder" || true
-          ;;
-        push-*)
-          local rest="${request#push-}"
-          jq --arg city "${rest%-*}" --argjson n "${rest##*-}" \
-            '.[$city][$n - 1] | {aps: {alert: {title: .from, body: .text}, sound: "default"}}' "$NOTIFS" > "$SIGNALS/push.json"
-          xcrun simctl push "$UDID" com.apple.MobileSMS "$SIGNALS/push.json" >>"$SIGNALS/push.log" 2>&1 || true
           ;;
       esac
       rm -f "$file"
@@ -98,5 +86,5 @@ for clip in "$SIGNALS"/*.mov; do
     -pix_fmt yuv420p -an "$OUT/$(basename "${clip%.mov}").mp4"
 done
 cp "$SIGNALS/events.txt" "$OUT/"
-cp "$SIGNALS"/{test.log,push.log,plans-ui.txt} "$OUT/" 2>/dev/null || true
+cp "$SIGNALS/test.log" "$OUT/"
 exit "$STATUS"

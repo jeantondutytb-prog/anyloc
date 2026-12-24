@@ -15,10 +15,10 @@ export const Caption: React.FC<{ text: string; top: number }> = ({ text, top }) 
       style={{
         position: "absolute",
         top,
-        left: 90,
-        right: 90,
+        left: 70,
+        right: 70,
         textAlign: "center",
-        font: `800 68px/1.18 ${IOS_FONT}`,
+        font: `800 80px/1.16 ${IOS_FONT}`,
         letterSpacing: -1,
         color: "#fff",
         WebkitTextStroke: "14px #000",
@@ -118,17 +118,17 @@ const MessagesIcon: React.FC = () => (
   </svg>
 );
 
-/** Snap Map screenshot, with a slow push towards the Bitmoji. */
+/** Snap Map screenshot, with a slow zoom. */
 export const SnapMap: React.FC<{
   src: string;
   blur: [number, number, number, number][];
   duration: number;
 }> = ({ src, blur, duration }) => {
   const frame = useCurrentFrame();
-  const scale = interpolate(frame, [0, duration], [1, 1.12]);
+  const scale = interpolate(frame, [0, duration], [1, 1.06]);
   const layer = { position: "absolute", inset: 0, width: "100%", height: "100%" } as const;
   return (
-    <div style={{ position: "absolute", top: 0, width: 1080, height: 2338, transform: `scale(${scale})`, transformOrigin: "52% 50%" }}>
+    <div style={{ position: "absolute", top: 0, width: 1080, height: 2338, transform: `scale(${scale})`, transformOrigin: "52% 0" }}>
       <Img src={staticFile(src)} style={layer} />
       {blur.map(([x, y, w, h]) => (
         <Img

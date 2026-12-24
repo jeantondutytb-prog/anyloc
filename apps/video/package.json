@@ -4,7 +4,9 @@
   "type": "module",
   "scripts": {
     "studio": "remotion studio",
+    "studio:tiktok": "remotion studio src/tiktok/index.tsx",
     "render": "remotion render Vsl ../../public/vsl/anyloc-vsl.mp4 --codec=h264 --crf=26 && remotion still Vsl ../../public/vsl/anyloc-vsl-poster.jpg --frame=880 --image-format=jpeg --jpeg-quality=85",
+    "tiktok": "for v in dubai miami newyork; do remotion render src/tiktok/index.tsx $v out/tiktok-$v.mp4 --codec=h264 --crf=18 || exit 1; done",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
