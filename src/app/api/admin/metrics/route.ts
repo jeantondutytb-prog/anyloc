@@ -1,47 +1,26 @@
-import { getAuthenticatedUser, isAdminEmail } from "@/lib/subscription";
-import {
-  getPeriodRange,
-  fetchStripeMetrics,
-  fetchSupabaseMetrics,
-  fetchPostHogMetrics,
-  type AdminMetrics,
-} from "@/lib/admin-metrics";
+import { loadDetails, loadMoney, loadSite } from "@/lib/admin/data";
+import { currentAdmin } from "@/lib/admin/guard";
+import { isPeriodKey } from "@/lib/admin/periods";
 
-const VALID_PERIODS = new Set(["today", "yesterday", "week", "30d", "90d"]);
+export const maxDuration = 60;
+
+const PARTS = { money: loadMoney, site: loadSite, details: loadDetails };
 
 export async function GET(request: Request) {
-  const user = await getAuthenticatedUser();
-  if (
-    !user ||
-    !user.email_confirmed_at ||
-    !isAdminEmail(user.email)
-  ) {
-    return Response.json({ error: "Unauthorized" }, { status: 401 });
+  if (!(await currentAdmin())) return Response.json({ error: "Accès refusé" }, { status: 401 });
+
+  const params = new URL(request.url).searchParams;
+  const period = params.get("period") ?? "";
+  const part = params.get("part") ?? "";
+  if (!isPeriodKey(period) || !Object.hasOwn(PARTS, part)) {
+    return Response.json({ error: "Période ou bloc inconnu" }, { status: 400 });
   }
 
-  const url = new URL(request.url);
-  const period = url.searchParams.get("period") ?? "today";
-
-  if (!VALID_PERIODS.has(period)) {
-    return Response.json({ error: "Invalid period" }, { status: 400 });
+  try {
+    const data = await PARTS[part as keyof typeof PARTS](period, new Date());
+    return Response.json(data, { headers: { "Cache-Control": "private, max-age=60" } });
+  } catch (error) {
+    console.error(`admin: ${part}`, error);
+    return Response.json({ error: error instanceof Error ? error.message : "Erreur inconnue" }, { status: 502 });
   }
-
-  const { from, to } = getPeriodRange(period);
-
-  const [stripeData, supabaseData, posthogData] = await Promise.all([
-    fetchStripeMetrics(from, to),
-    fetchSupabaseMetrics(from),
-    fetchPostHogMetrics(from, to),
-  ]);
-
-  const metrics: AdminMetrics = {
-    period,
-    ...stripeData,
-    ...supabaseData,
-    ...posthogData,
-  };
-
-  return Response.json(metrics, {
-    headers: { "Cache-Control": "private, max-age=60" },
-  });
 }
