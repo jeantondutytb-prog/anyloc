@@ -18,8 +18,7 @@ export async function GET(request: Request) {
 
   try {
     const data = await PARTS[part as keyof typeof PARTS](period, new Date());
-    // The expenses change by hand: never an old copy.
-    return Response.json(data, { headers: { "Cache-Control": part === "profit" ? "no-store" : "private, max-age=60" } });
+    return Response.json(data, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error(`admin: ${part}`, error);
     return Response.json({ error: error instanceof Error ? error.message : "Erreur inconnue" }, { status: 502 });

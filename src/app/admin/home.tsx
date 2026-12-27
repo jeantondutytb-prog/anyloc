@@ -5,11 +5,12 @@ import { useState, type ReactNode } from "react";
 import { ArrowRight, ChartColumn, ChartLine } from "lucide-react";
 import type { Money, Site } from "@/lib/admin/data";
 import { dayAt, eur, int, parisClock, pct, signedPct } from "@/lib/admin/format";
+import { OPENS_ON } from "@/lib/admin/parts";
 import { isOneDay, type PeriodKey } from "@/lib/admin/periods";
 import type { Priority } from "@/lib/admin/priority";
 import { Chart, Spark } from "./chart";
 import { Periods } from "./periods";
-import { card, Choice, Failure, list, Pending, Row, Section, Title, Trend } from "./ui";
+import { appear, card, Choice, Failure, list, Pending, PendingFigures, PendingLine, Row, Section, Title, Trend } from "./ui";
 import { usePart } from "./use-part";
 
 const SHOW = [
@@ -41,10 +42,10 @@ function headline(name: string, now: number, before: number) {
 }
 
 export function Home({ hello }: { hello: string }) {
-  const [period, setPeriod] = useState<PeriodKey>("7d");
+  const [period, setPeriod] = useState<PeriodKey>(OPENS_ON.money);
   const [show, setShow] = useState<"revenue" | "payments">("revenue");
   const [kind, setKind] = useState<"line" | "bars">("line");
-  const { data, error, reload } = usePart<Money>("money", period);
+  const { data, error, loading, reload } = usePart<Money>("money", period);
   // Always over 7 days: a single day has too few people to judge a step.
   const site = usePart<Site>("site", "7d");
   const day = isOneDay(period);
@@ -54,8 +55,9 @@ export function Home({ hello }: { hello: string }) {
     <>
       <p className="px-1 text-[15px] text-[#6f5a64] md:px-0">{hello}</p>
       <Title>{words.title}</Title>
+      {!data && !error && <PendingLine />}
       {data && (
-        <p className="mt-2.5 max-w-2xl px-1 text-[15px] leading-relaxed text-[#503d46] md:px-0">
+        <p className={`${appear} mt-2.5 max-w-2xl px-1 text-[15px] leading-relaxed text-[#503d46] md:px-0`}>
           <strong className="font-semibold tabular-nums text-[#23151c]">{eur(data.now.revenue, true)}</strong> encaissés
           {data.before.revenue > 0 && (
             <>
@@ -68,6 +70,7 @@ export function Home({ hello }: { hello: string }) {
       <Periods
         value={period}
         onChange={setPeriod}
+        loading={loading}
         onReload={() => {
           reload();
           site.reload();
@@ -75,13 +78,14 @@ export function Home({ hello }: { hello: string }) {
       />
 
       {site.error && <Failure what="Priorité" why={site.error} />}
-      {!site.data && !site.error && <Pending height={132} />}
+      {!site.data && !site.error && <Pending height={140} phone={270} />}
       {site.data && <Focus priority={site.data.priority} />}
 
       {error && <Failure what="Argent" why={error} />}
-      {!data && !error && <Pending height={430} />}
+      {!data && !error && <PendingFigures line />}
+      {!data && !error && <Pending height={520} />}
       {data && (
-        <>
+        <div key={period} className={appear}>
           <div className={`mt-3 grid grid-cols-2 overflow-hidden md:grid-cols-4 ${card}`}>
             <Figure label="Revenu" value={eur(data.now.revenue)} trend={<Trend now={data.now.revenue} before={data.before.revenue} />} line={data.line.map((p) => p.revenue)} color="#d63a76" />
             <Figure label="Ventes" value={int(data.now.payments)} trend={<Trend now={data.now.payments} before={data.before.payments} />} line={data.line.map((p) => p.payments)} color="#a4527a" />
@@ -129,7 +133,7 @@ export function Home({ hello }: { hello: string }) {
               </div>
             </Section>
           )}
-        </>
+        </div>
       )}
     </>
   );
@@ -148,7 +152,7 @@ function Focus({ priority }: { priority: Priority | null }) {
   }
   const { kind, from, to, rate, before, people, action } = priority;
   return (
-    <section className="mt-3 rounded-2xl border border-[#f5c6d8] bg-[#fde8f0] p-4 md:flex md:items-center md:justify-between md:gap-8 md:p-6">
+    <section className={`${appear} mt-3 rounded-2xl border border-[#f5c6d8] bg-[#fde8f0] p-4 md:flex md:items-center md:justify-between md:gap-8 md:p-6`}>
       <div>
         <h2 className="text-[13px] font-semibold text-[#b3245b]">{kind === "drop" ? "Ta priorité : cette étape a baissé" : "Ta priorité : rien n'a baissé, voici la plus grosse perte"}</h2>
         <p className="mt-1.5 text-[19px] font-medium leading-snug tracking-[-0.01em] md:text-[22px]">

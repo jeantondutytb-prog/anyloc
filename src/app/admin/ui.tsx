@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { signedPct } from "@/lib/admin/format";
 
 /** Pieces shared by the pages of /admin: white cards on frosted glass, black for what is selected. */
@@ -90,8 +90,39 @@ export function Failure({ what, why }: { what: string; why: string }) {
   );
 }
 
-export function Pending({ height }: { height: number }) {
-  return <div className={`mt-3 animate-pulse motion-reduce:animate-none ${card}`} style={{ height }} aria-hidden />;
+/** Blocks that slide in softly instead of popping up. */
+export const appear = "animate-[admin-in_320ms_ease-out_both] motion-reduce:animate-none";
+
+const bone = "animate-pulse rounded bg-[#f6e9ee] motion-reduce:animate-none";
+
+/** The place of the sentence under the title: two lines on a phone. */
+export function PendingLine() {
+  return (
+    <div className="mt-2.5 h-[49px] max-w-md space-y-2 px-1 pt-1 md:h-6 md:px-0" aria-hidden>
+      <div className={`h-4 ${bone}`} />
+      <div className={`h-4 w-2/3 md:hidden ${bone}`} />
+    </div>
+  );
+}
+
+/** The place of four figures. `line`: with a small curve under each. */
+export function PendingFigures({ line }: { line?: boolean }) {
+  return (
+    <div className={`mt-3 grid grid-cols-2 overflow-hidden md:grid-cols-4 ${card}`} aria-hidden>
+      {[0, 1, 2, 3].map((i) => (
+        <div key={i} className="border-[#f1e0e7] p-4 max-md:odd:border-r max-md:[&:nth-child(n+3)]:border-t md:border-l md:first:border-l-0">
+          <div className={`h-4 w-20 ${bone}`} />
+          <div className={`mt-2.5 h-7 w-24 ${bone}`} />
+          <div className={`mt-3 ${line ? "h-9 w-full" : "h-3.5 w-28 max-w-full"} ${bone}`} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** `phone`: the height on a phone, when the block is taller there. */
+export function Pending({ height, phone = height }: { height: number; phone?: number }) {
+  return <div className={`mt-3 h-(--phone) animate-pulse motion-reduce:animate-none md:h-(--wide) ${card}`} style={{ "--phone": `${phone}px`, "--wide": `${height}px` } as CSSProperties} aria-hidden />;
 }
 
 /** One cell of a grid of figures: two per line on a phone, four on a computer. */
