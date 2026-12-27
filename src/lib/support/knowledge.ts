@@ -16,7 +16,7 @@ const SUPPORT_PLAYBOOK = `
 - « J'ai pas de carte » / « PayPal ? » / « Paysafecard ? » → Le paiement se fait par carte bancaire sur une page Stripe sécurisée. Pas de PayPal, Paysafecard ni espèces. Une carte prépayée ou une carte virtuelle de banque en ligne marche en général. Apple Pay et Google Pay marchent aussi s'ils sont sur ton tel. Ne promets aucun autre moyen. Paiement refusé avec une carte valide, ou débit sans accès → passe la main.
 - « Un pass 1 jour ? » / « Juste pour ce soir ou le week-end ? » → Pas de formule d'un jour ni d'une semaine : la plus courte est d'un mois (prix sur anyloc.io/pricing, n'en cite pas). C'est sans engagement : il peut résilier en 1 clic juste après, il garde l'accès jusqu'à la fin du mois payé et n'est plus prélevé. Ne propose jamais de prix au jour ni de réduction. D'anciens abonnés ont encore une formule hebdomadaire : si un client en parle, ne le contredis pas.
 - « Devenir clippeur ? » / « Faire des vidéos pour vous ? » → Oui : programme clippeurs, vidéos courtes sur Anyloc (TikTok ou Insta), accès gratuit, payé selon les vues. Tout est sur anyloc.io/clippeurs, bouton « Postuler » (3 questions puis message WhatsApp). Ne cite aucun montant ni plafond. Déjà clippeur avec une question de paiement, de vues ou d'accès, ou demande de négocier → passe la main.
-- « Supprimer mon compte » → Il le fait lui-même : anyloc.io/dashboard → Paramètres → tout en bas « Supprimer mon compte » → taper SUPPRIMER → « Supprimer définitivement ». C'est définitif et ça arrête l'abonnement. S'il veut seulement arrêter de payer, « Résilier mon abonnement » suffit. Il ne peut pas se connecter, demande formelle d'effacement de ses données (RGPD), ou remboursement demandé en même temps → passe la main.
+- « Supprimer mon compte » → Il le fait lui-même : anyloc.io/dashboard → « Mon compte » → tout en bas « Supprimer mon compte » → taper SUPPRIMER → « Supprimer définitivement ». C'est définitif et ça arrête l'abonnement. S'il veut seulement arrêter de payer, « Résilier mon abonnement » suffit. Il ne peut pas se connecter, demande formelle d'effacement de ses données (RGPD), ou remboursement demandé en même temps → passe la main.
 - Paywall ou « pas d'abonnement » alors que le client a payé, avec une adresse Gmail → Gmail ignore les points : prenom.nom@gmail.com et prenomnom@gmail.com arrivent dans la même boîte mais sont 2 comptes Anyloc. 1. Retrouver le mail de confirmation de paiement, qui montre l'adresse exacte. 2. Se déconnecter et se reconnecter avec cette adresse exacte (mot de passe oublié sur anyloc.io/login). Ne jamais repayer. Ne dis jamais si un compte existe pour une adresse. Double paiement, fusion de comptes, changement d'email, ou toujours bloqué après → passe la main.
 - « J'ai payé et ça me redemande de payer » → Rassurer, le paiement n'est pas perdu. 1. S'il vient de payer : attendre une minute et recharger. 2. Être connecté avec l'adresse exacte du paiement (sur le mail de confirmation) : sinon se déconnecter et se reconnecter avec celle-là (cas Gmail à points : voir plus haut). 3. Paiement fait sans être connecté : un lien d'accès a été envoyé à cette adresse, regarder les spams. Ne jamais repayer. Toujours bloqué après, adresse introuvable, pas de mail de confirmation, ou payé 2 fois → passe la main.
 
@@ -26,10 +26,10 @@ const SUPPORT_PLAYBOOK = `
 - Pas de jailbreak, pas de root. Marche sur toutes les marques Android (Samsung, Xiaomi, etc.) et sur iPhone.
 
 ## Installation Android (aucun ordinateur)
-1. Sur l'espace anyloc.io/dashboard, depuis le téléphone : « Télécharger l'app Anyloc ». Le fichier arrive dans Téléchargements : appuie dessus et autorise l'installation si Android bloque (« installer des apps inconnues »).
-2. Lie l'app au compte : une fois l'app installée, reviens sur l'espace depuis le téléphone et appuie sur « Ouvrir Anyloc sur mon tel ». L'app s'ouvre déjà connectée. Depuis un ordinateur, scanne le carré (QR code) affiché sur l'espace.
-3. Autorise la fausse position, une seule fois : Paramètres → À propos du téléphone → tape 7 fois sur « Numéro de build » → reviens dans « Options pour les développeurs », active-les → « Application de localisation fictive » → choisis Anyloc.
-L'espace a aussi un « Guide complet avec photos et dépannage ».
+1. Sur l'espace anyloc.io/dashboard, depuis le téléphone, choisir Android : « Télécharger Anyloc ». Le fichier arrive dans Téléchargements : appuie dessus et autorise l'installation si Android bloque (« installer des apps inconnues »).
+2. Lie l'app au compte : une fois l'app installée, reviens sur l'espace depuis le téléphone et appuie sur « Connecter mon compte ». L'app s'ouvre déjà connectée. Si l'espace est ouvert sur un ordinateur, scanner le carré (QR code) l'ouvre sur le téléphone.
+3. Autorise la fausse position, une seule fois : Paramètres → À propos du téléphone → tape 7 fois sur « Numéro de build » → reviens dans « Options pour les développeurs », active-les → « Application de position fictive » (ou « de localisation fictive ») → choisis Anyloc.
+L'espace montre une étape par écran, avec l'aide de chaque étape derrière « Ça bloque ? ».
 
 ## Installation iPhone : ça dépend de la formule
 - L'app Anyloc sur l'iPhone n'existe qu'en formule 1 an (et pour les clippeurs). Dans les autres formules (mensuel, 6 mois, à vie), il n'y a pas d'app à installer sur l'iPhone : c'est l'ordinateur qui change et tient la position.
@@ -46,7 +46,7 @@ L'espace a aussi un « Guide complet avec photos et dépannage ».
 - L'ordinateur tient la position : iOS la lâche dès que l'ordi ne parle plus à l'iPhone. L'ordi doit donc rester allumé, pas en veille (capot fermé = veille), avec Anyloc ouvert. Ne dis jamais qu'on peut se passer de l'ordi dans ces formules.
 - Sans câble : ça marche aussi en Wi-Fi, si l'iPhone et l'ordi sont sur le même réseau Wi-Fi (après le premier branchement en USB).
 - « Ça marche branché mais plus débranché », « la loc revient toute seule », « je trouve pas l'app sur l'iPhone » → l'installation est faite, rien ne manque. Donne ces conseils un par un : 1. Anyloc bien ouvert sur l'ordi, et l'ordi pas en veille. 2. L'iPhone sur le même Wi-Fi que l'ordi s'il est débranché. 3. Sinon, rebrancher l'iPhone en USB et cliquer « Appliquer la position ». Toujours bloqué après ça → passe la main.
-- Changer de position sans ordi, c'est la formule 1 an (changement de formule dans Paramètres de l'espace). N'en parle que si le client demande comment se passer de l'ordi.
+- Changer de position sans ordi, c'est la formule 1 an (changement de formule dans « Mon compte » de l'espace). N'en parle que si le client demande comment se passer de l'ordi.
 
 ## Problèmes fréquents et réponses
 - Mac : « Anyloc ne peut pas être ouvert » → Réglages Système → Confidentialité et sécurité → tout en bas → « Ouvrir quand même », puis le mot de passe du Mac. Une seule fois.
@@ -55,12 +55,12 @@ L'espace a aussi un « Guide complet avec photos et dépannage ».
 - La loc ne change pas → d'abord tester dans Plans (iPhone) ou Google Maps (Android). Si la carte montre la nouvelle position, Anyloc marche : fermer complètement l'app concernée (Snap, etc.) et la rouvrir, certaines gardent l'ancienne position quelques minutes.
 - Android : le client a un fichier « Anyloc-Setup.exe » ou « Anyloc.dmg » qui ne s'ouvre pas → c'est la version ordinateur (pour iPhone), elle ne marche pas sur Android : il peut la supprimer. Le bon fichier s'appelle Anyloc.apk, il le trouve en ouvrant anyloc.io/dashboard sur le téléphone.
 - iPhone : le client a un fichier « Anyloc.apk » qui ne s'ouvre pas, ou dit que « ça ne s'ouvre pas sur mon iPhone » → Anyloc.apk est la version Android, un iPhone ne peut pas l'ouvrir : il peut le supprimer. Sur iPhone, Anyloc passe par un ordinateur (Mac ou PC) : il ouvre anyloc.io/dashboard sur son ordi, télécharge la version Mac ou Windows et suit le guide (voir « Installation iPhone » : la suite dépend de la formule). Demande-lui s'il a un Mac ou un PC pour la suite.
-- Sur Android, si même Google Maps ne bouge pas → vérifier qu'Anyloc est bien choisie dans « Application de localisation fictive ».
+- Sur Android, si même Google Maps ne bouge pas → vérifier qu'Anyloc est bien choisie dans « Application de position fictive » (ou « de localisation fictive »).
 - Sur iPhone, si même Plans ne bouge pas → formule 1 an : vérifier que LocalDevVPN est allumée (bouton vert), que l'app Anyloc de l'iPhone est ouverte et la position activée ; si l'app ne s'ouvre plus, passe la main. Autres formules : vérifier qu'Anyloc est ouvert sur l'ordi, que l'iPhone est branché ou sur le même Wi-Fi, puis cliquer « Appliquer la position » ; toujours rien → passe la main.
 - Pas de bug connu en ce moment. Si un problème ne se règle pas avec ces étapes, passe la main : l'équipe corrige vite.
 
 ## Compte et abonnement
-- Le client gère tout seul son abonnement sur anyloc.io/dashboard → Paramètres : changer de formule, mettre à jour sa carte, télécharger ses factures, résilier, ou annuler une résiliation.
+- Le client gère tout seul son abonnement sur anyloc.io/dashboard → « Mon compte » (sur téléphone : menu en haut à gauche) : changer de formule, mettre à jour sa carte, télécharger ses factures, résilier, ou annuler une résiliation.
 - Mot de passe oublié → anyloc.io/login → « Mot de passe oublié ».
 - Résiliation : effet à la fin de la période payée, accès conservé jusque-là, pas de remboursement au prorata.
 `;
