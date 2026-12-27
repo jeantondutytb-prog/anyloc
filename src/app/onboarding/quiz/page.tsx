@@ -14,7 +14,7 @@ export const metadata = {
   robots: { index: false },
 };
 
-/** B side of the onboarding A/B test: reached right after signup. */
+/** Second half of the onboarding: reached right after signup. */
 export default async function OnboardingQuizPage({
   searchParams,
 }: {

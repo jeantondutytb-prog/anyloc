@@ -26,7 +26,7 @@ const PERKS = [
   },
   {
     icon: Banknote,
-    title: "0,50 € les 1 000 vues",
+    title: "1 € les 1 000 vues",
     body: "Payé chaque semaine, au prorata de tes vues.",
   },
 ];
@@ -54,18 +54,16 @@ const STEPS = [
   },
 ];
 
-// 0,50 € per 1 000 views; the bonus only starts at 100 000 views on a video.
 const EARNINGS = [
-  { views: "10 000", base: "5 €", bonus: null, total: "5 €" },
-  { views: "100 000", base: "50 €", bonus: "10 €", total: "60 €" },
-  { views: "500 000", base: "250 €", bonus: "50 €", total: "300 €" },
+  { views: "10 000", total: "10 €" },
+  { views: "100 000", total: "100 €" },
+  { views: "500 000", total: "500 €" },
 ];
 
 const RULES = [
   "Une vidéo est payée dès qu'elle dépasse 1 000 vues.",
   "On peut te demander une capture des stats TikTok d'une vidéo.",
   "Les vues achetées ou venant de l'étranger ne sont pas payées.",
-  "Les 2 premières semaines, c'est plafonné à 100 € par semaine. Ensuite, on enlève le plafond pour ceux qui performent.",
 ];
 
 function ApplyButton({ href, location, className }: { href: string; location: string; className?: string }) {
@@ -114,7 +112,7 @@ export default async function ClippeursPage({
           </h1>
           <p className="mt-3 text-base text-zinc-600">
             Tu postes des vidéos courtes sur Anyloc, tu as l&apos;appli gratuitement, et tu touches{" "}
-            <strong className="text-zinc-900">0,50 € pour chaque tranche de 1 000 vues</strong>.
+            <strong className="text-zinc-900">1 € pour chaque tranche de 1 000 vues</strong>.
           </p>
           <ApplyButton href={applyHref} location="hero" className="mt-5" />
 
@@ -151,21 +149,19 @@ export default async function ClippeursPage({
           <div className="mt-12 rounded-3xl border border-pink-100 bg-gradient-to-br from-pink-50 via-white to-violet-50 p-5 sm:p-6">
             <SectionKicker>Ce que tu touches</SectionKicker>
             <h2 className="mt-2 text-xl font-bold tracking-tight text-zinc-900">
-              0,50 € les 1 000 vues, <span className="gradient-text">plus un bonus</span> dès 100 000 vues
+              <span className="gradient-text">1 € les 1 000 vues</span>, c&apos;est tout
             </h2>
             <div className="mt-5 overflow-hidden rounded-2xl border border-zinc-200 bg-white">
-              <div className="grid grid-cols-[1.2fr_1fr_1fr] bg-zinc-50 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-zinc-500">
+              <div className="grid grid-cols-[1fr_1fr] bg-zinc-50 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-zinc-500">
                 <span>Vues sur 1 vidéo</span>
-                <span className="text-right">Bonus</span>
                 <span className="text-right">Tu touches</span>
               </div>
               {EARNINGS.map((row) => (
                 <div
                   key={row.views}
-                  className="grid grid-cols-[1.2fr_1fr_1fr] items-center border-t border-zinc-100 px-4 py-3 text-sm"
+                  className="grid grid-cols-[1fr_1fr] items-center border-t border-zinc-100 px-4 py-3 text-sm"
                 >
                   <span className="font-medium text-zinc-900">{row.views}</span>
-                  <span className="text-right text-zinc-500">{row.bonus ? `+ ${row.bonus}` : "—"}</span>
                   <span className="text-right font-bold text-zinc-900">{row.total}</span>
                 </div>
               ))}

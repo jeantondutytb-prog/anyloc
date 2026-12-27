@@ -46,7 +46,7 @@ export default async function ClipperApplyPage({
           Deviens clippeur Anyloc
         </h1>
         <p className="mt-1 text-sm text-zinc-600">
-          Anyloc gratuit · 0,50 € les 1 000 vues · payé chaque semaine
+          Anyloc gratuit · 1 € les 1 000 vues · payé chaque semaine
         </p>
         <Card className="mt-6 p-5 sm:p-7">
           <ClipperApplicationForm utmCampaign={utmCampaign} />

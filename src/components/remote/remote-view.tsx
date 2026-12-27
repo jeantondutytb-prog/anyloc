@@ -24,6 +24,7 @@ import {
   Settings,
   Share,
   Square,
+  Star,
   X,
 } from "lucide-react";
 import { LocationSearch } from "@/components/dashboard/location-search";
@@ -32,7 +33,11 @@ import { RemotePlansSheet } from "@/components/remote/remote-plans-sheet";
 import { useLocationSync } from "@/hooks/use-location-sync";
 import { track } from "@/lib/analytics/track";
 import { DEFAULT_LOCATION } from "@/lib/location";
-import { REMOTE_SPOT_CATEGORIES, REMOTE_SPOTS } from "@/lib/remote-spots";
+import {
+  FILMING_PLACES,
+  REMOTE_SPOT_CATEGORIES,
+  REMOTE_SPOTS,
+} from "@/lib/remote-spots";
 import { cn } from "@/lib/utils";
 
 const RemoteMap = dynamic(() => import("@/components/remote/remote-map"), {
@@ -48,18 +53,22 @@ const MONO_FONT = "[font-family:ui-monospace,'SF_Mono',Menlo,monospace]";
 const PRESSABLE = "transition-transform duration-150 active:scale-[0.96]";
 
 type Place = { name: string; lat: number; lng: number };
-type Mode = "teleport" | "explore";
+type Mode = "teleport" | "explore" | "places";
 type Banner = { kind: "flying" | "arrived"; name: string };
 type ShowcaseStep = "connecting" | "sending" | "done";
 /** Loading of the filming versions: /app/v1 is "heavy", /app/v2 is "fast". */
-export type ShowcaseSpeed = "heavy" | "fast";
+type LoadingSpeed = "heavy" | "fast";
+/** /app/v3 is "instant": no loading, and a "Mes lieux" list, one tap each. */
+export type ShowcaseSpeed = LoadingSpeed | "instant";
 // fadeMs is the branded card's fade, in and out (the iOS app uses 0.7 s).
 const SHOWCASE_TIMINGS = {
   heavy: { connectingMs: 2200, minimumMs: 4200, doneMs: 1600, fadeMs: 600 },
   fast: { connectingMs: 0, minimumMs: 900, doneMs: 600, fadeMs: 400 },
-} satisfies Record<ShowcaseSpeed, Record<string, number>>;
+} satisfies Record<LoadingSpeed, Record<string, number>>;
 
 const FAVORITES_KEY = "anyloc.remote.favorites";
+// "Mes lieux" of /app/v3, kept apart so filming never touches the favorites.
+const FILMING_PLACES_KEY = "anyloc.remote.filmingPlaces";
 // Spot teleported to before paying: picked again once the subscription is on.
 const PENDING_PLACE_KEY = "anyloc.remote.pendingPlace";
 const HOME_HINT_DISMISSED_KEY = "anyloc.remote.homeHintDismissed";
@@ -81,6 +90,22 @@ function readFavorites(): Place[] {
 function writeFavorites(favorites: Place[]) {
   try {
     window.localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites));
+  } catch {}
+}
+
+/** Starts with the favorites and the ready-made places, then the user's edits. */
+function readFilmingPlaces(): Place[] {
+  try {
+    const raw = window.localStorage.getItem(FILMING_PLACES_KEY);
+    const parsed = raw ? JSON.parse(raw) : null;
+    if (Array.isArray(parsed)) return parsed;
+  } catch {}
+  return [...readFavorites(), ...FILMING_PLACES];
+}
+
+function writeFilmingPlaces(places: Place[]) {
+  try {
+    window.localStorage.setItem(FILMING_PLACES_KEY, JSON.stringify(places));
   } catch {}
 }
 
@@ -293,7 +318,7 @@ function TeleportShowcase({
   destination: string;
   step: ShowcaseStep;
   closing: boolean;
-  speed: ShowcaseSpeed;
+  speed: LoadingSpeed;
 }) {
   const fast = speed === "fast";
   // The heavy entrance lasts longer than the whole fast loading.
@@ -655,6 +680,7 @@ export function RemoteView({
   /** Set on the filming versions: always plays the branded card, at this pace. */
   showcaseSpeed?: ShowcaseSpeed;
 }) {
+  const instant = showcaseSpeed === "instant";
   const { location, loading, saving, error, saveLocation } = useLocationSync({
     pollIntervalMs: POLL_INTERVAL_MS,
     enabled: hasAccess,
@@ -702,6 +728,8 @@ export function RemoteView({
   // null = not touched yet in this session: read what localStorage holds.
   const [storedFavorites, setFavorites] = useState<Place[] | null>(null);
   const [homeHintDismissed, setHomeHintDismissed] = useState(false);
+  // /app/v3: shown as active from the tap, until the save answers.
+  const [instantSince, setInstantSince] = useState<number | null>(null);
   const [status, setStatus] = useState<{ text: string; error: boolean } | null>(
     null
   );
@@ -727,9 +755,15 @@ export function RemoteView({
   const activeSince =
     isActive && location?.updatedAt ? Date.parse(location.updatedAt) : null;
 
-  const favorites = storedFavorites ?? (isClient ? readFavorites() : []);
+  const favorites = useMemo(
+    () =>
+      storedFavorites ??
+      (isClient ? (instant ? readFilmingPlaces() : readFavorites()) : []),
+    [storedFavorites, isClient, instant]
+  );
   const showHomeHint =
     isClient &&
+    !instant &&
     !homeHintDismissed &&
     !readHomeHintDismissed() &&
     isIosSafariBrowser();
@@ -832,6 +866,22 @@ export function RemoteView({
         filming_mode: filming,
       });
 
+      if (showcaseSpeed === "instant") {
+        setBanner(null);
+        setInstantSince(hasAccess ? Date.now() : null);
+        const ok = await apply;
+        setInstantSince(null);
+        if (!ok) return;
+        if (!hasAccess) {
+          await showPaywall();
+          return;
+        }
+        setBanner({ kind: "arrived", name: place.name });
+        await sleep(1500);
+        setBanner((current) => (current?.name === place.name ? null : current));
+        return;
+      }
+
       if (filming) {
         // Heavy: the branded card stays at least ~4 s so it reads on camera.
         const timing = SHOWCASE_TIMINGS[showcaseSpeed ?? "heavy"];
@@ -893,21 +943,35 @@ export function RemoteView({
     }
   }, [saveLocation, selected, location, flash]);
 
-  const toggleFavorite = useCallback((place: Place) => {
-    setFavorites((stored) => {
-      const current = stored ?? readFavorites();
-      const exists = current.some(
-        (fav) => fav.lat === place.lat && fav.lng === place.lng
-      );
-      const next = exists
-        ? current.filter(
-            (fav) => !(fav.lat === place.lat && fav.lng === place.lng)
-          )
-        : [place, ...current].slice(0, 20);
-      writeFavorites(next);
-      return next;
-    });
-  }, []);
+  const toggleFavorite = useCallback(
+    (place: Place) => {
+      const isSame = (fav: Place) =>
+        fav.lat === place.lat && fav.lng === place.lng;
+      const next = favorites.some(isSame)
+        ? favorites.filter((fav) => !isSame(fav))
+        : [place, ...favorites].slice(0, 20);
+      (instant ? writeFilmingPlaces : writeFavorites)(next);
+      setFavorites(next);
+    },
+    [favorites, instant]
+  );
+
+  /** /app/v3: a saved place gets a short name ("Maison") to read on camera. */
+  const toggleFilmingPlace = useCallback(
+    (place: Place, saved: boolean) => {
+      if (saved) {
+        toggleFavorite(place);
+        return;
+      }
+      const name = window.prompt("Nom du lieu", "Maison 🏠")?.trim();
+      if (!name) return;
+      // The address still being looked up must not replace this name.
+      geocodeRef.current++;
+      toggleFavorite({ ...place, name });
+      setSelected({ ...place, name });
+    },
+    [toggleFavorite]
+  );
 
   const dismissHomeHint = useCallback(() => {
     setHomeHintDismissed(true);
@@ -922,11 +986,13 @@ export function RemoteView({
     selected != null &&
     favorites.some((fav) => fav.lat === selected.lat && fav.lng === selected.lng);
   const isSelectedActive =
-    isActive &&
-    selected != null &&
-    location != null &&
-    location.lat === selected.lat &&
-    location.lng === selected.lng;
+    instantSince != null ||
+    (isActive &&
+      selected != null &&
+      location != null &&
+      location.lat === selected.lat &&
+      location.lng === selected.lng);
+  const shownSince = instantSince ?? activeSince;
   const readyLabel = offline ? "Hors ligne" : loading ? "Chargement…" : "Prêt";
   const statusText = isSelectedActive ? "Position active" : readyLabel;
   const isBusy = saving || banner?.kind === "flying" || showcase != null;
@@ -948,6 +1014,8 @@ export function RemoteView({
           recenterKey={recenterKey}
           landingKey={landingKey}
           onCameraMoving={handleCameraMoving}
+          instant={instant}
+          warmPlaces={instant ? favorites : undefined}
         />
       </div>
 
@@ -1010,13 +1078,15 @@ export function RemoteView({
               aria-hidden
               className="absolute bottom-[3px] left-[3px] top-[3px] w-[calc(50%-3px)] rounded-[9px] bg-[#ec4899]/[0.13] transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]"
               style={{
-                transform: mode === "explore" ? "translateX(100%)" : "none",
+                transform: mode === "teleport" ? "none" : "translateX(100%)",
               }}
             />
             {(
               [
                 { value: "teleport", label: "Téléporter", Icon: Navigation },
-                { value: "explore", label: "Explorer", Icon: Earth },
+                instant
+                  ? ({ value: "places", label: "Mes lieux", Icon: Star } as const)
+                  : ({ value: "explore", label: "Explorer", Icon: Earth } as const),
               ] as const
             ).map(({ value, label, Icon }) => (
               <button
@@ -1072,7 +1142,11 @@ export function RemoteView({
                   </div>
                   <SquareIconButton
                     label={isFavorite ? "Retirer des favoris" : "Ajouter aux favoris"}
-                    onClick={() => toggleFavorite(selected)}
+                    onClick={() =>
+                      instant
+                        ? toggleFilmingPlace(selected, isFavorite)
+                        : toggleFavorite(selected)
+                    }
                   >
                     <Bookmark
                       className={cn("h-[18px] w-[18px]", isFavorite && "fill-current")}
@@ -1097,9 +1171,9 @@ export function RemoteView({
 
               <div className="h-2.5" />
 
-              {isSelectedActive && activeSince ? (
+              {isSelectedActive && shownSince ? (
                 <ActiveLocationBar
-                  since={activeSince}
+                  since={shownSince}
                   disabled={isBusy}
                   onStop={() => void stop()}
                 />
@@ -1144,6 +1218,32 @@ export function RemoteView({
                   {shownStatus.text}
                 </p>
               ) : null}
+            </div>
+          ) : mode === "places" ? (
+            <div
+              key="places"
+              className="mt-2 h-[min(330px,42dvh)] animate-[remote-fade_0.25s_ease-out] overflow-y-auto [scrollbar-width:none]"
+            >
+              {favorites.map((place) => (
+                <button
+                  key={`${place.lat},${place.lng}`}
+                  type="button"
+                  disabled={isBusy || offline}
+                  onClick={() => {
+                    setMode("teleport");
+                    void teleport(place);
+                  }}
+                  data-track="remote_filming_place"
+                  className="flex w-full items-center gap-3 rounded-xl py-2 pl-1 text-left active:bg-[#16161a]"
+                >
+                  <span className="min-w-0 flex-1 truncate text-[17px] font-semibold">
+                    {place.name}
+                  </span>
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#ec4899] to-[#a855f7]">
+                    <Navigation className="h-[17px] w-[17px] fill-current text-white" />
+                  </span>
+                </button>
+              ))}
             </div>
           ) : (
             <div key="explore" className="animate-[remote-fade_0.25s_ease-out]">
@@ -1252,7 +1352,7 @@ export function RemoteView({
           destination={showcase.destination}
           step={showcase.step}
           closing={showcase.closing ?? false}
-          speed={showcaseSpeed ?? "heavy"}
+          speed={showcaseSpeed === "fast" ? "fast" : "heavy"}
         />
       ) : null}
     </div>

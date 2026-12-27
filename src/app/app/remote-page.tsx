@@ -42,6 +42,7 @@ export type RemotePageSearchParams = Promise<{
   preview?: string;
   paye?: string;
   piste?: string;
+  abonne?: string;
 }>;
 
 /** Plan preselected in the remote's plans sheet, in the visitor's price grid. */
@@ -53,7 +54,7 @@ async function getRemotePlanId() {
 }
 
 /**
- * The remote, shared by /app and its filming versions (/app/v1, /app/v2).
+ * The remote, shared by /app and its filming versions (/app/v1, /app/v2, /app/v3).
  * `path` is where the login sends the visitor back to.
  */
 export async function renderRemotePage({
@@ -65,16 +66,17 @@ export async function renderRemotePage({
   path: string;
   showcaseSpeed?: ShowcaseSpeed;
 }) {
-  const { preview, paye, piste } = await searchParams;
+  const { preview, paye, piste, abonne } = await searchParams;
 
   // Local preview without an account, as a new signup sees it (no
   // subscription): /app?preview=1 under `next dev` only.
   // /app?preview=1&paye=1 shows the setup popup shown after a payment
   // (&piste=desktop for a plan without the iPhone app).
+  // &abonne=1 previews a subscriber (saving still needs an account).
   if (process.env.NODE_ENV === "development" && preview === "1") {
     return (
       <RemoteView
-        hasAccess={false}
+        hasAccess={abonne === "1"}
         justPaid={paye === "1"}
         installTrack={piste === "desktop" ? "desktop" : "iphone"}
         planId={await getRemotePlanId()}

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import {
   getAskedQuestions,
@@ -23,11 +24,8 @@ import { atCity, atPlace, parseStoredDestination, TRENDING_DESTINATIONS, ALL_ONB
 import {
   getAppSignupUrl,
   getQuizSignupUrl,
-  getSignupUrlForOnboardingVariant,
   isOnboardingQuizPath,
   isRemoteAppPath,
-  parseOnboardingVariant,
-  pickOnboardingVariant,
 } from "./onboarding-experiment";
 
 const marbella = {
@@ -313,23 +311,32 @@ describe("stored destination", () => {
   });
 });
 
-describe("onboarding experiment", () => {
-  it("redraws visitors from retired variants", () => {
-    assert.equal(parseOnboardingVariant("app"), null);
-    assert.equal(parseOnboardingVariant("quiz"), null);
-    assert.equal(pickOnboardingVariant(0.2), "control");
-    assert.equal(pickOnboardingVariant(0.7), "questions");
+describe("onboarding flow", () => {
+  it("has no A/B draw or exposure left: an old control cookie changes nothing", () => {
+    for (const file of [
+      "../proxy.ts",
+      "../app/onboarding/page.tsx",
+      "../components/onboarding/onboarding-two-step-view.tsx",
+      "./onboarding-experiment.ts",
+    ]) {
+      const source = readFileSync(new URL(file, import.meta.url), "utf8");
+      for (const forbidden of [
+        "ONBOARDING_VARIANT_COOKIE",
+        "NEXT_PUBLIC_ONBOARDING_EXPERIMENT",
+        "onboarding_experiment_exposed",
+      ]) {
+        assert.equal(source.includes(forbidden), false, `${file} mentions ${forbidden}`);
+      }
+    }
   });
 
-  it("sends the questions half to the quiz after signup", () => {
-    assert.equal(
-      getSignupUrlForOnboardingVariant("questions", "annual"),
-      "/signup?plan=annual&next=%2Fonboarding%2Fquiz%3Fplan%3Dannual"
+  it("sends every visitor from /onboarding to signup, then to the quiz", () => {
+    const view = readFileSync(
+      new URL("../components/onboarding/onboarding-two-step-view.tsx", import.meta.url),
+      "utf8"
     );
-    assert.equal(
-      getSignupUrlForOnboardingVariant("control", "annual"),
-      "/signup?plan=annual&next=%2Fcheckout%3Fplan%3Dannual"
-    );
+    assert.match(view, /router\.push\(getQuizSignupUrl\(selectedPlanId\)\)/);
+    assert.equal(view.includes("/checkout"), false);
   });
 
   it("sends the app half to signup, then to the web remote", () => {

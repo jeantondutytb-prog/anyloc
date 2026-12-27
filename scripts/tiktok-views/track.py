@@ -4,7 +4,7 @@
   track.py backfill  -> vues par date de publication jusqu'à hier, et pose la base
   track.py daily     -> vues gagnées depuis le dernier relevé, datées de la veille
   track.py videos    -> chaque vidéo avec ses vues, likes, commentaires et partages, pour l'onglet
-                        « Vidéos » de HQ (POST /api/ingest/videos). Se lance quand on veut, et toutes les heures
+                        « TikTok » de /admin (POST /api/ingest/videos). Se lance quand on veut, et toutes les heures
                         de 9h à 22h, plus à 0h, par com.anyloc.tiktok-videos.plist.
 
 Sort du JSON sur stdout ; l'état (dernier cumul par compte) est dans state.json.

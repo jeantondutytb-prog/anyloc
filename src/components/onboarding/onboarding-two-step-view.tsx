@@ -12,10 +12,7 @@ import {
   DEFAULT_PLAN_ID,
   isValidPlanId,
 } from "@/lib/constants";
-import {
-  getSignupUrlForOnboardingVariant,
-  type OnboardingVariant,
-} from "@/lib/onboarding-experiment";
+import { getQuizSignupUrl } from "@/lib/onboarding-experiment";
 import {
   mergeOnboardingSearchResults,
   ONBOARDING_ACTIVATION_PENDING_KEY,
@@ -297,10 +294,8 @@ function readStoredDestination(): OnboardingDestination | null {
 
 function OnboardingViewContent({
   visitorLocation,
-  onboardingVariant,
 }: {
   visitorLocation: VisitorLocation | null;
-  onboardingVariant: OnboardingVariant;
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -328,9 +323,9 @@ function OnboardingViewContent({
   // hand-off after the exit animation is instant.
   useEffect(() => {
     if (step === 2) {
-      router.prefetch(getSignupUrlForOnboardingVariant(onboardingVariant, selectedPlanId));
+      router.prefetch(getQuizSignupUrl(selectedPlanId));
     }
-  }, [router, step, selectedPlanId, onboardingVariant]);
+  }, [router, step, selectedPlanId]);
 
   useEffect(() => {
     const stepNames = {
@@ -349,9 +344,9 @@ function OnboardingViewContent({
       stepParam === "3" || stepParam === "6" || stepParam === String(ONBOARDING_TOTAL_STEPS + 1);
 
     if (legacyTrialStep) {
-      router.replace(getSignupUrlForOnboardingVariant(onboardingVariant, selectedPlanId));
+      router.replace(getQuizSignupUrl(selectedPlanId));
     }
-  }, [router, searchParams, selectedPlanId, onboardingVariant]);
+  }, [router, searchParams, selectedPlanId]);
 
   function persistDestination(next: OnboardingDestination) {
     setDestination(next);
@@ -398,7 +393,7 @@ function OnboardingViewContent({
     setLeaving(true);
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     window.setTimeout(
-      () => router.push(getSignupUrlForOnboardingVariant(onboardingVariant, selectedPlanId)),
+      () => router.push(getQuizSignupUrl(selectedPlanId)),
       reducedMotion ? 0 : LEAVE_DURATION_MS
     );
   }
@@ -474,12 +469,9 @@ function OnboardingViewContent({
 /** The onboarding: pick a destination, then watch the pin fly there from your city. */
 export function OnboardingTwoStepView({
   visitorLocation = null,
-  onboardingVariant,
 }: {
   /** City from the visitor's IP: the step-2 pin starts there. */
   visitorLocation?: VisitorLocation | null;
-  /** Which half of the A/B test: decides where signup leads. */
-  onboardingVariant: OnboardingVariant;
 }) {
   return (
     <Suspense
@@ -490,7 +482,7 @@ export function OnboardingTwoStepView({
         </div>
       }
     >
-      <OnboardingViewContent visitorLocation={visitorLocation} onboardingVariant={onboardingVariant} />
+      <OnboardingViewContent visitorLocation={visitorLocation} />
     </Suspense>
   );
 }
