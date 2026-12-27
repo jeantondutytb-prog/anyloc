@@ -76,7 +76,7 @@ export const CHECKOUT_COPY = {
   clipperOfferLead:
     "Poste des clips Anyloc sur TikTok ou Insta : tu as l'accès gratuit et tu es payé pour tes vidéos. Pas besoin d'abonnés.",
   clipperOfferCta: "Devenir clippeur",
-  downgradeNoMobileApp: "Sur iPhone, il faudra un ordi une fois pour l'installer.",
+  downgradeNoMobileApp: "Sur iPhone, ton ordi devra rester allumé avec cette formule.",
   downsellTitle: (price: string) => `Pas prêt à mettre ${price} d'un coup ?`,
   downsellLead: (name: string, price: string) =>
     `Commence avec la formule ${name} à ${price}, sans engagement. Tu pourras passer sur plus long ensuite.`,
@@ -112,7 +112,7 @@ export const CHECKOUT_COPY = {
     {
       q: "Ça passe sur iPhone et Android ?",
       a:
-        "Oui. Sur Android : 3 étapes sur le tel, aucun ordinateur requis. Sur iPhone : un ordinateur (Mac ou PC) est obligatoire une fois pour l'installation (limite Apple), puis tu gères ta loc depuis l'iPhone — sans rebrancher l'ordi. Pas d'ordi ? Prends le plan seulement si tu peux en emprunter un.",
+        "Oui. Sur Android : 3 étapes sur le tel, aucun ordinateur requis. Sur iPhone, avec la formule 1 an : l'app s'installe sans ordi. Avec les autres formules, il faut un Mac ou un PC qui reste allumé avec Anyloc ouvert : c'est lui qui tient ta position. Pas d'ordi ? Prends la formule 1 an.",
     },
   ],
   reviewsTitle: "Ils l'ont fait",

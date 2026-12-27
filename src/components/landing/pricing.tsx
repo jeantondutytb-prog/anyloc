@@ -88,7 +88,7 @@ export function Pricing() {
                 {!plan.mobileApp && (
                   <li className="flex items-start gap-2 text-zinc-500">
                     <Monitor className="mt-0.5 h-4 w-4 shrink-0" />
-                    iPhone : un ordi une fois pour installer
+                    iPhone : ton ordi doit rester allumé
                   </li>
                 )}
               </ul>
