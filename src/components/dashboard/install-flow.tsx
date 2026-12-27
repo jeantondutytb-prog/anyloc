@@ -367,10 +367,9 @@ export function InstallFlow({
           <Stuck>
           <Help title="Je n'ai pas d'ordi">
             <p>
-              Emprunte celui d&apos;un proche le temps de l&apos;installation.{" "}
               {hasIphoneApp
-                ? "Ou ouvre cette page sur ton iPhone : ta formule permet de l'installer sans ordi."
-                : "Pour te passer complètement d'ordi, il faut la formule 1 an."}
+                ? "Ouvre cette page sur ton iPhone : ta formule permet de l'installer sans ordi."
+                : "Avec ta formule, il en faut un allumé quand tu utilises Anyloc. Pour t'en passer, il faut la formule 1 an."}
             </p>
           </Help>
           </Stuck>

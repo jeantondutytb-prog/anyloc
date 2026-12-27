@@ -11,7 +11,7 @@ const steps = [
     icon: Download,
     title: "Tu installes l'app",
     description:
-      "Android : APK sur le tel. iPhone : ordi une fois, puis l'app reste sur ton iPhone.",
+      "Android : direct sur ton tel. iPhone : sur ton ordi, ou sans ordi avec la formule 1 an.",
   },
   {
     icon: MapPin,
