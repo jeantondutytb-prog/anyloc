@@ -3,16 +3,17 @@
 import { useState, type ReactNode } from "react";
 import type { Details, Site } from "@/lib/admin/data";
 import { dayAt, int, pct, speed } from "@/lib/admin/format";
+import { OPENS_ON } from "@/lib/admin/parts";
 import type { PeriodKey } from "@/lib/admin/periods";
 import { funnelSteps, SLOW } from "@/lib/admin/site";
 import { Chart } from "../chart";
 import { Periods } from "../periods";
 import { OnboardingSteps } from "./onboarding-steps";
-import { card, Failure, list, Pending, Row, Section, Title, Trend } from "../ui";
+import { appear, card, Failure, list, Pending, Row, Section, Title, Trend } from "../ui";
 import { usePart } from "../use-part";
 
 export function SiteView() {
-  const [period, setPeriod] = useState<PeriodKey>("7d");
+  const [period, setPeriod] = useState<PeriodKey>(OPENS_ON.site);
   const site = usePart<Site>("site", period);
   const details = usePart<Details>("details", period);
   const { data } = site;
@@ -23,6 +24,7 @@ export function SiteView() {
       <Periods
         value={period}
         onChange={setPeriod}
+        loading={site.loading || details.loading}
         onReload={() => {
           site.reload();
           details.reload();
@@ -32,8 +34,9 @@ export function SiteView() {
 
       {site.error && <Failure what="Visites" why={site.error} />}
       {!data && !site.error && <Pending height={400} />}
+      {!data && !site.error && <Pending height={330} />}
       {data && (
-        <>
+        <div key={period} className={appear}>
           <section className={`mt-3 p-4 md:p-6 ${card}`}>
             <h2 className="text-[16px] font-semibold">Visiteurs</h2>
             <p className="text-[13px] text-[#6f5a64]">Par jour</p>
@@ -48,10 +51,13 @@ export function SiteView() {
             <Funnel steps={funnelSteps(data.funnel)} />
           </Section>
 
+          {!details.data && !details.error && <Pending height={420} />}
           {details.data && details.data.onboarding.screens[0].people > 0 && (
-            <Section title="Onboarding, écran par écran">
-              <OnboardingSteps data={details.data.onboarding} />
-            </Section>
+            <div className={appear}>
+              <Section title="Onboarding, écran par écran">
+                <OnboardingSteps data={details.data.onboarding} />
+              </Section>
+            </div>
           )}
 
           {data.fixes.length > 0 && (
@@ -63,12 +69,12 @@ export function SiteView() {
               </div>
             </Section>
           )}
-        </>
+        </div>
       )}
 
-      {details.error && !site.error && <Failure what="Onboarding, raisons et bugs" why={details.error} />}
-      {details.data && (
-        <>
+      {details.error && <Failure what="Onboarding, raisons et bugs" why={details.error} />}
+      {(data || site.error) && details.data && (
+        <div className={appear}>
           {details.data.exits.reasons.length > 0 && (
             <Section title="Pourquoi ils ne paient pas">
               <Short>
@@ -96,7 +102,7 @@ export function SiteView() {
               </Short>
             </Section>
           )}
-        </>
+        </div>
       )}
 
       {data && data.pages.length > 0 && (

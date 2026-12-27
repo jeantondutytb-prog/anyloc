@@ -4,10 +4,11 @@ import { useState, useTransition, type FormEvent, type ReactNode } from "react";
 import type { Profit } from "@/lib/admin/data";
 import { CATEGORIES, spent, type Category, type Expense } from "@/lib/admin/expenses";
 import { dayAt, eur, int } from "@/lib/admin/format";
+import { OPENS_ON } from "@/lib/admin/parts";
 import { parisDay, type PeriodKey } from "@/lib/admin/periods";
 import { Periods } from "../periods";
-import { card, Choice, Failure, Figure, list, Pending, Section, Title } from "../ui";
-import { usePart } from "../use-part";
+import { appear, card, Choice, Failure, Figure, list, PendingFigures, PendingLine, Section, Title } from "../ui";
+import { parts, usePart } from "../use-part";
 import { add, remove, stop, type Outcome } from "./actions";
 
 const RHYTHMS = [
@@ -21,32 +22,38 @@ const day = (iso: string) => dayAt(Date.parse(iso) / 1000, 0);
 const running = (e: Expense) => e.monthly && !e.endsOn;
 
 export function ExpensesView() {
-  const [period, setPeriod] = useState<PeriodKey>("30d");
-  const { data, error, reload } = usePart<Profit>("profit", period);
-  // The list as it is after the last change made here: newer than the one loaded with the figures.
-  const [changed, setChanged] = useState<Expense[] | null>(null);
-  const expenses = changed ?? data?.expenses ?? [];
+  const [period, setPeriod] = useState<PeriodKey>(OPENS_ON.profit);
+  const { data, error, loading, reload } = usePart<Profit>("profit", period);
+  const expenses = data?.expenses ?? [];
+  const setChanged = (list: Expense[]) => parts.change<Profit>("profit", (p) => ({ ...p, expenses: list }));
 
   return (
     <>
       <Title>Dépenses</Title>
+      {!data && !error && <PendingLine />}
       {data && <Summary data={data} expenses={expenses} />}
       <Periods
         value={period}
         onChange={setPeriod}
-        onReload={() => {
-          setChanged(null);
-          reload();
-        }}
+        onReload={reload}
+        loading={loading}
         only={["7d", "30d", "90d"]}
       />
 
       {error && <Failure what="Bénéfice" why={error} />}
-      {!data && !error && <Pending height={400} />}
-      {data && <Figures data={data} expenses={expenses} />}
+      {!data && !error && <PendingFigures />}
+      {data && (
+        <div key={period} className={appear}>
+          <Figures data={data} expenses={expenses} />
+        </div>
+      )}
       {/* Kept while the figures reload, so that nothing typed is lost. */}
-      {!error && <AddForm onDone={setChanged} />}
-      {expenses.length > 0 && <ExpenseList expenses={expenses} onDone={setChanged} />}
+      {(data || !error) && <AddForm onDone={setChanged} />}
+      {expenses.length > 0 && (
+        <div className={appear}>
+          <ExpenseList expenses={expenses} onDone={setChanged} />
+        </div>
+      )}
     </>
   );
 }
@@ -55,7 +62,7 @@ type Shown = { data: Profit; expenses: Expense[] };
 
 function Summary({ data, expenses }: Shown) {
   return (
-    <p className="mt-2.5 max-w-2xl px-1 text-[15px] leading-relaxed text-[#503d46] md:px-0">
+    <p className={`${appear} mt-2.5 max-w-2xl px-1 text-[15px] leading-relaxed text-[#503d46] md:px-0`}>
       <strong className="font-semibold tabular-nums text-[#23151c]">{eur(data.revenue, true)}</strong> encaissés, moins {eur(data.stripe, true)} de frais Stripe et {eur(spent(expenses, data.range).total, true)} de dépenses.
       {expenses.length === 0 && " Rien n'est encore saisi : le vrai bénéfice est plus bas."}
     </p>

@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import { dayAt, int, pct } from "@/lib/admin/format";
+import { OPENS_ON } from "@/lib/admin/parts";
 import type { PeriodKey } from "@/lib/admin/periods";
 import { HIT, type ShownVideo, type TikTok } from "@/lib/admin/tiktok";
 import { Chart } from "../chart";
 import { Periods } from "../periods";
-import { card, Failure, Figure, list, Pending, Row, Section, Title } from "../ui";
+import { appear, card, Failure, Figure, list, Pending, PendingFigures, PendingLine, Row, Section, Title } from "../ui";
 import { usePart } from "../use-part";
 
 const SHOWN = 8;
@@ -15,20 +16,22 @@ const postedOn = (v: ShownVideo) => dayAt(v.postedAt - 43_200, 0);
 const videos = (n: number) => `${int(n)} ${n > 1 ? "vidéos" : "vidéo"}`;
 
 export function TikTokView() {
-  const [period, setPeriod] = useState<PeriodKey>("30d");
-  const { data, error, reload } = usePart<TikTok>("tiktok", period);
+  const [period, setPeriod] = useState<PeriodKey>(OPENS_ON.tiktok);
+  const { data, error, loading, reload } = usePart<TikTok>("tiktok", period);
 
   return (
     <>
       <Title>TikTok</Title>
+      {!data && !error && <PendingLine />}
       {data?.lastDay && <Summary data={data} />}
-      <Periods value={period} onChange={setPeriod} onReload={reload} only={["7d", "30d", "90d"]} />
+      <Periods value={period} onChange={setPeriod} onReload={reload} loading={loading} only={["7d", "30d", "90d"]} />
 
       {error && <Failure what="Vues TikTok" why={error} />}
+      {!data && !error && <PendingFigures />}
       {!data && !error && <Pending height={400} />}
       {data && !data.lastDay && <p className={`mt-3 p-4 text-[15px] md:p-6 ${card}`}>Aucun relevé reçu pour l&apos;instant. Les vues arrivent dès que le relevé tourne sur ton Mac.</p>}
       {data?.lastDay && (
-        <>
+        <div key={period} className={appear}>
           <Figures data={data} />
           {data.videos.length > 0 && (
             <section className={`mt-3 p-4 md:p-6 ${card}`}>
@@ -38,8 +41,8 @@ export function TikTokView() {
             </section>
           )}
           <Accounts data={data} />
-          {data.videos.length > 0 && <Videos key={period} data={data} />}
-        </>
+          {data.videos.length > 0 && <Videos data={data} />}
+        </div>
       )}
     </>
   );
@@ -49,7 +52,7 @@ function Summary({ data }: { data: TikTok }) {
   const best = data.videos[0];
   const share = data.views > 0 ? best.views / data.views : 0;
   return (
-    <p className="mt-2.5 max-w-2xl px-1 text-[15px] leading-relaxed text-[#503d46] md:px-0">
+    <p className={`${appear} mt-2.5 max-w-2xl px-1 text-[15px] leading-relaxed text-[#503d46] md:px-0`}>
       {best ? (
         <>
           {videos(data.videos.length)} postées, <strong className="font-semibold tabular-nums text-[#23151c]">{int(data.views)} vues</strong>.

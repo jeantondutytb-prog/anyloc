@@ -3,7 +3,8 @@ import type { Viewport } from "next";
 import { Figtree } from "next/font/google";
 import { redirect } from "next/navigation";
 import { isSupabaseConfigured } from "@/lib/supabase/server";
-import { getAuthenticatedUser, isAdminEmail } from "@/lib/subscription";
+import { signedInUser } from "@/lib/admin/guard";
+import { isAdminEmail } from "@/lib/subscription";
 import { noIndexMetadata } from "@/lib/seo";
 import { Header } from "./header";
 
@@ -21,7 +22,7 @@ export default async function AdminLayout({
     redirect("/login?error=config");
   }
 
-  const user = await getAuthenticatedUser();
+  const user = await signedInUser();
 
   if (!user) {
     redirect("/login?next=/admin");
@@ -36,7 +37,7 @@ export default async function AdminLayout({
     // keep running when coming from another page: these marks hide the clients' emails from them.
     <div data-clarity-mask="true" data-amp-mask="" className={`${figtree.className} ph-no-capture amp-block relative isolate min-h-dvh text-[#23151c]`}>
       {/* The site behind has its own background: it would show when scrolling past the end. */}
-      <style>{"html,body{background:#f6c9d8}"}</style>
+      <style>{"html,body{background:#f6c9d8}@keyframes admin-in{from{opacity:0;transform:translateY(6px)}}"}</style>
       <Backdrop />
       <div className="mx-auto max-w-[1320px] md:flex">
         <Header />

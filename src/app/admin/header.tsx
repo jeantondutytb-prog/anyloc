@@ -3,7 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect } from "react";
 import { House, MousePointerClick, Play, Users, Wallet } from "lucide-react";
+import { parts } from "./use-part";
 
 const PAGES = [
   { href: "/admin", label: "Accueil", icon: House, active: (path: string) => path === "/admin" },
@@ -16,6 +18,11 @@ const PAGES = [
 /** On the left on a computer, floating at the bottom on a phone. */
 export function Header() {
   const path = usePathname();
+  // Once the first page has had time to ask for its own figures.
+  useEffect(() => {
+    const later = setTimeout(() => void parts.warm(), 1500);
+    return () => clearTimeout(later);
+  }, []);
   return (
     <header className="z-20 max-md:fixed max-md:inset-x-0 max-md:bottom-[max(12px,env(safe-area-inset-bottom))] max-md:flex max-md:justify-center md:sticky md:top-0 md:h-dvh md:w-56 md:shrink-0 md:px-4 md:py-7">
       <div className="hidden items-center gap-2.5 px-2 md:flex">
