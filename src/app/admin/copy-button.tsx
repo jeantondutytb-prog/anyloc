@@ -13,7 +13,7 @@ export function CopyButton({ text, children }: { text: string; children: string 
           () => setState("failed"),
         )
       }
-      className="h-12 w-full rounded-lg bg-[#5a45df] text-[15px] font-medium text-white"
+      className="h-12 w-full rounded-lg bg-[#cf2e6b] text-[15px] font-medium text-white"
     >
       {state === "copied" ? "Copié" : state === "failed" ? "Copie refusée par le navigateur" : children}
     </button>

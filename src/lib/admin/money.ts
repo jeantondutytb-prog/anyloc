@@ -7,6 +7,8 @@ export type SubscriptionLike = {
   status: string;
   created: number;
   canceled_at: number | null;
+  cancel_at?: number | null;
+  cancel_at_period_end?: boolean;
   items: { data: { quantity?: number; price: { unit_amount: number | null; recurring: { interval: string; interval_count: number } | null } }[] };
 };
 
@@ -35,14 +37,26 @@ export const byTwoHours = (charges: ChargeLike[], range: Range): Point[] =>
   Array.from({ length: Math.floor(parisHour(new Date((range.end - 1) * 1000)) / 2) + 1 }, (_, i) =>
     point(charges.filter((c) => Math.floor(parisHour(new Date(c.created * 1000)) / 2) === i), range));
 
+/** How many dates fall in each day of the range, or in each slice of 2 hours. Same slices as the money. */
+export function countBy(dates: number[], range: Range, oneDay: boolean): number[] {
+  const inRange = dates.filter((at) => inside(at, range)).map((at) => new Date(at * 1000));
+  if (!oneDay) return daysOf(range).map((day) => inRange.filter((at) => parisDay(at) === day).length);
+  const last = Math.floor(parisHour(new Date((range.end - 1) * 1000)) / 2);
+  return Array.from({ length: last + 1 }, (_, i) => inRange.filter((at) => Math.floor(parisHour(at) / 2) === i).length);
+}
+
 const point = (charges: ChargeLike[], range: Range): Point => ({ revenue: revenue(charges, range), payments: payments(charges, range) });
 
 const PER_MONTH: Record<string, number> = { day: 365 / 12, week: 52 / 12, month: 1, year: 1 / 12 };
 
-/** What the active subscriptions bring in per month, at list price. A quarterly plan counts for a third of its price. */
+/** Still running, but already set to stop. */
+export const leaving = (sub: SubscriptionLike) => Boolean(sub.cancel_at_period_end || sub.cancel_at);
+
+/** What subscriptions bring in per month, at list price. A quarterly plan counts for a third of its price. Those set to stop are left out, as Stripe does. */
 export function monthlyRevenue(subscriptions: SubscriptionLike[]): number {
   let cents = 0;
   for (const sub of subscriptions) {
+    if (leaving(sub)) continue;
     for (const { price, quantity } of sub.items.data) {
       if (!price.unit_amount || !price.recurring) continue;
       cents += (price.unit_amount * (quantity ?? 1) * (PER_MONTH[price.recurring.interval] ?? 0)) / price.recurring.interval_count;
@@ -54,8 +68,8 @@ export function monthlyRevenue(subscriptions: SubscriptionLike[]): number {
 /** A subscription whose first payment never went through did not start. */
 const NEVER_STARTED = new Set(["incomplete", "incomplete_expired"]);
 
-export const started = (subscriptions: SubscriptionLike[], range: Range) =>
-  subscriptions.filter((s) => !NEVER_STARTED.has(s.status) && inside(s.created, range)).length;
+export const startDates = (subscriptions: SubscriptionLike[]) => subscriptions.filter((s) => !NEVER_STARTED.has(s.status)).map((s) => s.created);
+export const endDates = (canceled: SubscriptionLike[]) => canceled.flatMap((s) => (s.canceled_at == null ? [] : [s.canceled_at]));
 
-export const ended = (canceled: SubscriptionLike[], range: Range) =>
-  canceled.filter((s) => s.canceled_at != null && inside(s.canceled_at, range)).length;
+export const started = (subscriptions: SubscriptionLike[], range: Range) => startDates(subscriptions).filter((at) => inside(at, range)).length;
+export const ended = (canceled: SubscriptionLike[], range: Range) => endDates(canceled).filter((at) => inside(at, range)).length;

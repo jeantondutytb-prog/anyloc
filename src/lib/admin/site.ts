@@ -45,7 +45,7 @@ export const funnelSteps = (f: Funnel) => [
   { label: "Visitent le site", people: f.visitors },
   { label: "Créent un compte", people: f.signups },
   { label: "Voient les prix", people: f.prices },
-  { label: "Voient la carte", people: f.card },
+  { label: "Ouvrent le paiement", people: f.card },
   { label: "Paient", people: f.paid },
 ];
 

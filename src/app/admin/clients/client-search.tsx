@@ -38,7 +38,7 @@ export function ClientSearch({ latest }: { latest: FoundClient[] }) {
   return (
     <>
       <form onSubmit={search} role="search" className="relative mt-5">
-        <Search className="pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-[#a5a2bd]" aria-hidden />
+        <Search className="pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-[#6f5a64]" aria-hidden />
         <input
           type="search"
           enterKeyHint="search"
@@ -53,14 +53,14 @@ export function ClientSearch({ latest }: { latest: FoundClient[] }) {
             setEmail(e.target.value);
             if (!e.target.value) setFound(null);
           }}
-          className="h-12 w-full rounded-lg bg-[#1c1a2e] pl-11 pr-4 text-[16px] outline-none placeholder:text-[#a5a2bd] focus-visible:ring-2 focus-visible:ring-[#7d6cf5]"
+          className="h-12 w-full rounded-lg bg-[#f6e9ee] pl-11 pr-4 text-[16px] outline-none placeholder:text-[#6f5a64] focus-visible:ring-2 focus-visible:ring-[#d63a76]"
         />
       </form>
-      {error && <p role="alert" className="mt-3 text-[14px] text-[#ffb3c0]">{error}</p>}
+      {error && <p role="alert" className="mt-3 text-[14px] text-[#b3382c]">{error}</p>}
       {busy ? (
-        <p className="mt-6 text-[15px] text-[#a5a2bd]">Recherche…</p>
+        <p className="mt-6 text-[15px] text-[#6f5a64]">Recherche…</p>
       ) : found ? (
-        <Section title="Résultats">{found.length ? <People clients={found} /> : <p className="py-3 text-[15px] text-[#a5a2bd]">Aucun compte avec cet email.</p>}</Section>
+        <Section title="Résultats">{found.length ? <People clients={found} /> : <p className="py-3 text-[15px] text-[#6f5a64]">Aucun compte avec cet email.</p>}</Section>
       ) : (
         latest.length > 0 && (
           <Section title="Derniers inscrits">
@@ -80,9 +80,9 @@ function People({ clients }: { clients: FoundClient[] }) {
           <Link href={`/admin/client/${c.id}`} prefetch={false} className="flex items-center gap-3 py-3.5">
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[15px]">{c.email ?? "Sans email"}</span>
-              <span className="block text-[13px] text-[#a5a2bd]">{[planName(c.planId), statusLabel(c.status)].filter(Boolean).join(" · ")}</span>
+              <span className="block text-[13px] text-[#6f5a64]">{[planName(c.planId), statusLabel(c.status)].filter(Boolean).join(" · ")}</span>
             </span>
-            <ChevronRight className="size-5 shrink-0 text-[#a5a2bd]" aria-hidden />
+            <ChevronRight className="size-5 shrink-0 text-[#6f5a64]" aria-hidden />
           </Link>
         </li>
       ))}

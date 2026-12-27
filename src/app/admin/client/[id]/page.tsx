@@ -21,7 +21,7 @@ import { CopyButton } from "../../copy-button";
 
 const MARK: Record<StepState, { mark: string; say: string; className: string }> = {
   done: { mark: "✓", say: "Fait", className: "bg-[#1f7a57] text-white" },
-  todo: { mark: "", say: "Pas fait", className: "ring-1 ring-inset ring-[#4a4668]" },
+  todo: { mark: "", say: "Pas fait", className: "ring-1 ring-inset ring-[#cfb4bf]" },
   warn: { mark: "!", say: "À vérifier", className: "bg-[#ffd666] text-[#1a1f36]" },
   error: { mark: "×", say: "Bloqué", className: "bg-[#c0123c] text-white" },
 };
@@ -88,9 +88,9 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
               <span className="min-w-0 flex-1">
                 <span className="flex items-baseline justify-between gap-3">
                   <span className="text-[15px] font-medium">{s.label}</span>
-                  {s.at && <span className="shrink-0 text-[13px] tabular-nums text-[#a5a2bd]">{parisTime(s.at)}</span>}
+                  {s.at && <span className="shrink-0 text-[13px] tabular-nums text-[#6f5a64]">{parisTime(s.at)}</span>}
                 </span>
-                {s.detail && <span className="mt-0.5 block break-words text-[13px] text-[#a5a2bd]">{s.detail}</span>}
+                {s.detail && <span className="mt-0.5 block break-words text-[13px] text-[#6f5a64]">{s.detail}</span>}
               </span>
             </li>
           ))}
@@ -99,20 +99,20 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
 
       <div className="mt-5">
         <CopyButton text={claudeSummary(profile, steps, errors)}>Copier le résumé pour Claude</CopyButton>
-        <p className="mt-2 text-[13px] text-[#a5a2bd]">Sans son email.</p>
+        <p className="mt-2 text-[13px] text-[#6f5a64]">Sans son email.</p>
       </div>
 
-      <div className="mt-3 rounded-[20px] border border-[#211f36] bg-[#12111f] px-4 divide-y divide-[#211f36]">
+      <div className="mt-3 rounded-[20px] border border-[#f1e0e7] bg-white px-4 divide-y divide-[#f1e0e7]">
         <Fold title="Erreurs" hint={events ? String(errors.length) : "?"}>
-          {errors.length === 0 && <p className="text-[14px] text-[#a5a2bd]">{events ? "Aucune sur 60 jours." : "PostHog indisponible."}</p>}
-          <ul className="divide-y divide-[#211f36]">
+          {errors.length === 0 && <p className="text-[14px] text-[#6f5a64]">{events ? "Aucune sur 60 jours." : "PostHog indisponible."}</p>}
+          <ul className="divide-y divide-[#f1e0e7]">
             {errors.slice(0, 15).map((e, i) => (
               <li key={i} className="py-3">
                 <span className="flex items-baseline justify-between gap-3 text-[14px]">
                   <span>{eventLabel(e.event)}</span>
-                  <span className="shrink-0 text-[13px] tabular-nums text-[#a5a2bd]">{parisTime(e.at)}</span>
+                  <span className="shrink-0 text-[13px] tabular-nums text-[#6f5a64]">{parisTime(e.at)}</span>
                 </span>
-                <span className="mt-0.5 block break-words text-[13px] text-[#a5a2bd]">
+                <span className="mt-0.5 block break-words text-[13px] text-[#6f5a64]">
                   {shortError(e.error ?? e.details.map(([k, v]) => `${k} : ${v}`).join(" · "))}
                 </span>
               </li>
@@ -120,12 +120,12 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
           </ul>
         </Fold>
         <Fold title="Paiements" hint={charges ? String(charges.length) : "?"}>
-          {!charges?.length && <p className="text-[14px] text-[#a5a2bd]">{charges ? "Aucun paiement." : "Stripe indisponible."}</p>}
-          <ul className="divide-y divide-[#211f36]">
+          {!charges?.length && <p className="text-[14px] text-[#6f5a64]">{charges ? "Aucun paiement." : "Stripe indisponible."}</p>}
+          <ul className="divide-y divide-[#f1e0e7]">
             {charges?.map((c) => (
               <li key={c.id} className="flex items-baseline justify-between gap-3 py-3 text-[14px]">
-                <span className="tabular-nums text-[#a5a2bd]">{parisTime(new Date(c.created * 1000))}</span>
-                <span className={c.status === "failed" ? "text-[#ff8fa3]" : ""}>
+                <span className="tabular-nums text-[#6f5a64]">{parisTime(new Date(c.created * 1000))}</span>
+                <span className={c.status === "failed" ? "text-[#b3382c]" : ""}>
                   {c.amount_refunded >= c.amount && c.amount > 0 ? "Remboursé" : c.amount_refunded > 0 ? "Remboursé en partie" : (CHARGE[c.status] ?? c.status)}
                 </span>
                 <span className="font-medium tabular-nums">{eur(c.amount / 100, true)}</span>
@@ -134,14 +134,14 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
           </ul>
         </Fold>
         <Fold title="Tout ce qu'il a fait" hint={events ? `${events.length} actions` : "?"}>
-          {!events?.length && <p className="text-[14px] text-[#a5a2bd]">{events ? "Rien sur 60 jours." : "PostHog indisponible."}</p>}
-          <ol className="divide-y divide-[#211f36]">
+          {!events?.length && <p className="text-[14px] text-[#6f5a64]">{events ? "Rien sur 60 jours." : "PostHog indisponible."}</p>}
+          <ol className="divide-y divide-[#f1e0e7]">
             {events?.slice(0, 100).map((e, i) => (
               <li key={i} className="flex gap-3 py-2.5 text-[13px]">
-                <span className="w-22 shrink-0 tabular-nums text-[#a5a2bd]">{parisTime(e.at)}</span>
+                <span className="w-22 shrink-0 tabular-nums text-[#6f5a64]">{parisTime(e.at)}</span>
                 <span className="min-w-0 flex-1">
-                  <span className={isErrorEvent(e) ? "text-[#ff8fa3]" : ""}>{eventLabel(e.event)}</span>
-                  {e.url && <span className="block truncate text-[#a5a2bd]">{pagePath(e.url)?.split("?")[0]}</span>}
+                  <span className={isErrorEvent(e) ? "text-[#b3382c]" : ""}>{eventLabel(e.event)}</span>
+                  {e.url && <span className="block truncate text-[#6f5a64]">{pagePath(e.url)?.split("?")[0]}</span>}
                 </span>
               </li>
             ))}
@@ -157,8 +157,8 @@ function Fold({ title, hint, children }: { title: string; hint: string; children
     <details className="group">
       <summary className="flex h-14 cursor-pointer list-none items-center gap-3 text-[15px] [&::-webkit-details-marker]:hidden">
         <span className="flex-1">{title}</span>
-        <span className="text-[13px] tabular-nums text-[#a5a2bd]">{hint}</span>
-        <ChevronRight className="size-5 text-[#a5a2bd] transition-transform group-open:rotate-90 motion-reduce:transition-none" aria-hidden />
+        <span className="text-[13px] tabular-nums text-[#6f5a64]">{hint}</span>
+        <ChevronRight className="size-5 text-[#6f5a64] transition-transform group-open:rotate-90 motion-reduce:transition-none" aria-hidden />
       </summary>
       <div className="pb-5">{children}</div>
     </details>
@@ -168,11 +168,11 @@ function Fold({ title, hint, children }: { title: string; hint: string; children
 function Shell({ title, subtitle, children }: { title: string; subtitle?: string; children: React.ReactNode }) {
   return (
     <Screen>
-      <Link href="/admin/clients" className="-ml-1.5 -mt-2 inline-flex h-11 items-center text-[15px] font-medium text-[#a99dff]">
+      <Link href="/admin/clients" className="-ml-1.5 -mt-2 inline-flex h-11 items-center text-[15px] font-medium text-[#b3245b]">
         <ChevronLeft className="size-5" aria-hidden /> Clients
       </Link>
       <h1 className="mt-1 break-words text-[24px] font-semibold leading-tight tracking-tight">{title}</h1>
-      <p className="mt-1 text-[15px] text-[#a5a2bd]">{subtitle}</p>
+      <p className="mt-1 text-[15px] text-[#6f5a64]">{subtitle}</p>
       {children}
     </Screen>
   );

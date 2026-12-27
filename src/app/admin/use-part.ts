@@ -6,7 +6,7 @@ import type { PeriodKey } from "@/lib/admin/periods";
 type Loaded<T> = { key: string; data: T | null; error: string | null };
 
 /** One block of figures. While another period loads, the previous figures are not shown. */
-export function usePart<T>(part: "money" | "site" | "details", period: PeriodKey) {
+export function usePart<T>(part: "money" | "profit" | "site" | "details" | "tiktok", period: PeriodKey) {
   const [tries, setTries] = useState(0);
   const key = `${part}:${period}:${tries}`;
   const [loaded, setLoaded] = useState<Loaded<T> | null>(null);

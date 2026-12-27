@@ -7,6 +7,7 @@ import type { PeriodKey } from "@/lib/admin/periods";
 import { funnelSteps, SLOW } from "@/lib/admin/site";
 import { Chart } from "../chart";
 import { Periods } from "../periods";
+import { OnboardingSteps } from "./onboarding-steps";
 import { card, Failure, list, Pending, Row, Section, Title, Trend } from "../ui";
 import { usePart } from "../use-part";
 
@@ -35,7 +36,7 @@ export function SiteView() {
         <>
           <section className={`mt-3 p-4 md:p-6 ${card}`}>
             <h2 className="text-[16px] font-semibold">Visiteurs</h2>
-            <p className="text-[13px] text-[#a5a2bd]">Par jour</p>
+            <p className="text-[13px] text-[#6f5a64]">Par jour</p>
             <div className="mt-2 flex items-center gap-3">
               <p className="text-[32px] font-bold leading-tight tracking-tight tabular-nums">{int(data.funnel.visitors)}</p>
               <Trend now={data.funnel.visitors} before={data.visitorsBefore} />
@@ -46,6 +47,12 @@ export function SiteView() {
           <Section title="De la visite à l'achat">
             <Funnel steps={funnelSteps(data.funnel)} />
           </Section>
+
+          {details.data && details.data.onboarding.screens[0].people > 0 && (
+            <Section title="Onboarding, écran par écran">
+              <OnboardingSteps data={details.data.onboarding} />
+            </Section>
+          )}
 
           {data.fixes.length > 0 && (
             <Section title="À corriger">
@@ -59,7 +66,7 @@ export function SiteView() {
         </>
       )}
 
-      {details.error && !site.error && <Failure what="Raisons et bugs" why={details.error} />}
+      {details.error && !site.error && <Failure what="Onboarding, raisons et bugs" why={details.error} />}
       {details.data && (
         <>
           {details.data.exits.reasons.length > 0 && (
@@ -99,7 +106,7 @@ export function SiteView() {
               <Row
                 key={p.path}
                 label={p.name}
-                sub={p.lcp == null ? undefined : <span className={p.lcp > SLOW.lcp ? "text-[#ff8fa3]" : ""}>S&apos;affiche en {speed(p.lcp)}</span>}
+                sub={p.lcp == null ? undefined : <span className={p.lcp > SLOW.lcp ? "text-[#b3382c]" : ""}>S&apos;affiche en {speed(p.lcp)}</span>}
                 value={int(p.people)}
                 side="visiteurs"
               />
@@ -118,7 +125,7 @@ function Short({ children }: { children: ReactNode[] }) {
     <div className={list}>
       {open ? children : children.slice(0, 3)}
       {children.length > 3 && (
-        <button type="button" onClick={() => setOpen(!open)} className="h-12 w-full text-left text-[15px] font-medium text-[#a99dff]">
+        <button type="button" onClick={() => setOpen(!open)} className="h-12 w-full text-left text-[15px] font-medium text-[#b3245b]">
           {open ? "Réduire" : `Tout voir (${children.length})`}
         </button>
       )}
@@ -138,12 +145,12 @@ function Funnel({ steps }: { steps: { label: string; people: number }[] }) {
           <div className="flex items-baseline gap-3 text-[15px]">
             <span className="flex-1">{s.label}</span>
             {lost[i] >= 0.05 && (
-              <span className={`text-[13px] tabular-nums ${lost[i] > worst - 0.1 ? "font-medium text-[#ff8fa3]" : "text-[#a5a2bd]"}`}>−{pct(lost[i])}</span>
+              <span className={`text-[13px] tabular-nums ${lost[i] > worst - 0.1 ? "font-medium text-[#b3382c]" : "text-[#6f5a64]"}`}>−{pct(lost[i])}</span>
             )}
             <span className="w-14 text-right font-semibold tabular-nums">{int(s.people)}</span>
           </div>
-          <div className="mt-2 h-2.5 rounded-full bg-[#1c1a2e]">
-            <div className="h-full rounded-full bg-[#6a57ea]" style={{ width: `${Math.max((s.people / top) * 100, s.people ? 1.5 : 0)}%` }} />
+          <div className="mt-2 h-2.5 rounded-full bg-[#f6e9ee]">
+            <div className="h-full rounded-full bg-[#d63a76]" style={{ width: `${Math.max((s.people / top) * 100, s.people ? 1.5 : 0)}%` }} />
           </div>
         </li>
       ))}

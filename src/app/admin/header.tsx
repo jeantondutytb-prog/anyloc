@@ -1,42 +1,39 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
-import { House, Menu, MousePointerClick, Users, X } from "lucide-react";
+import { House, MousePointerClick, Play, Users, Wallet } from "lucide-react";
 
 const PAGES = [
   { href: "/admin", label: "Accueil", icon: House, active: (path: string) => path === "/admin" },
   { href: "/admin/site", label: "Site", icon: MousePointerClick, active: (path: string) => path.startsWith("/admin/site") },
+  { href: "/admin/tiktok", label: "TikTok", icon: Play, active: (path: string) => path.startsWith("/admin/tiktok") },
   { href: "/admin/clients", label: "Clients", icon: Users, active: (path: string) => path.startsWith("/admin/client") },
+  { href: "/admin/depenses", label: "Dépenses", icon: Wallet, active: (path: string) => path.startsWith("/admin/depenses") },
 ];
 
+/** On the left on a computer, floating at the bottom on a phone. */
 export function Header() {
   const path = usePathname();
-  const [open, setOpen] = useState(false);
-  const Icon = open ? X : Menu;
   return (
-    <header className="sticky top-0 z-20 border-b border-[#211f36] bg-[#0d0c18] pt-[env(safe-area-inset-top)]">
-      <div className="mx-auto flex h-14 max-w-5xl items-center gap-2 px-3 md:px-6">
-        <button type="button" aria-expanded={open} aria-controls="admin-menu" aria-label={open ? "Fermer le menu" : "Ouvrir le menu"} onClick={() => setOpen(!open)} className="flex size-11 items-center justify-center rounded-full md:hidden">
-          <Icon className="size-5" aria-hidden />
-        </button>
-        <p className="text-[16px] font-semibold">Espace admin</p>
+    <header className="z-20 max-md:fixed max-md:inset-x-0 max-md:bottom-[max(12px,env(safe-area-inset-bottom))] max-md:flex max-md:justify-center md:sticky md:top-0 md:h-dvh md:w-56 md:shrink-0 md:px-4 md:py-7">
+      <div className="hidden items-center gap-2.5 px-2 md:flex">
+        <Image src="/icon-192.png" alt="" width={32} height={32} className="rounded-lg" />
+        <p className="text-[16px] font-semibold">Anyloc</p>
       </div>
       <nav
-        id="admin-menu"
         aria-label="Admin"
-        className={`${open ? "block" : "hidden"} absolute inset-x-0 top-full border-b border-[#211f36] bg-[#0d0c18] p-3 shadow-2xl md:static md:mx-auto md:-mt-14 md:flex md:h-14 md:w-fit md:items-center md:gap-1 md:border-0 md:p-0 md:shadow-none`}
+        className="flex gap-1 max-md:rounded-[22px] max-md:border max-md:border-white max-md:bg-white/90 max-md:p-1.5 max-md:shadow-[0_8px_30px_rgba(120,30,70,0.2)] max-md:backdrop-blur-xl md:mt-8 md:flex-col"
       >
-        {PAGES.map(({ href, label, icon: PageIcon, active }) => (
+        {PAGES.map(({ href, label, icon: Icon, active }) => (
           <Link
             key={href}
             href={href}
-            onClick={() => setOpen(false)}
             aria-current={active(path) ? "page" : undefined}
-            className={`flex h-12 items-center gap-3 rounded-full px-4 text-[15px] font-medium md:h-10 md:gap-2 md:text-[14px] ${active(path) ? "bg-[#5a45df] text-white" : "text-[#a5a2bd] hover:text-white"}`}
+            className={`flex h-12 min-w-[62px] flex-col items-center justify-center gap-0.5 rounded-2xl px-1.5 text-[12px] font-medium md:h-10 md:min-w-0 md:flex-row md:justify-start md:gap-3 md:text-[14px] md:rounded-lg md:px-3 ${active(path) ? "bg-[#cf2e6b] text-white md:bg-white md:text-[#23151c] md:shadow-sm" : "text-[#503d46] hover:text-[#23151c] md:hover:bg-white/40"}`}
           >
-            <PageIcon className="size-[18px]" aria-hidden />
+            <Icon className="size-[18px]" aria-hidden />
             {label}
           </Link>
         ))}

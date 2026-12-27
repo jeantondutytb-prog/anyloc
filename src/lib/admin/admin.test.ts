@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { byDay, byTwoHours, ended, monthlyRevenue, payers, payments, revenue, started, type SubscriptionLike } from "./money";
+import { byDay, byTwoHours, countBy, ended, monthlyRevenue, payers, payments, revenue, started, type SubscriptionLike } from "./money";
 import { daysOf, periodRange, previousRange } from "./periods";
 import { curve, marks } from "./curve";
 import { buildFixes, buildProblems, parseDaily, parsePages } from "./site";
@@ -102,4 +102,14 @@ test("the curve stays between its points", () => {
   assert.equal(curve([]), "");
   const ys = [...curve([[0, 100], [10, 100], [20, 0], [30, 100]]).matchAll(/ (-?[\d.]+)/g)].map((m) => Number(m[1]));
   assert.ok(Math.min(...ys) >= 0 && Math.max(...ys) <= 100);
+});
+
+test("the small lines follow the same days and slices as the money", () => {
+  const dates = [at("2026-12-22T00:30:00Z"), at("2026-12-21T10:00:00Z"), at("2026-12-01T10:00:00Z")];
+  assert.deepEqual(countBy(dates, range, false), [1, 1]);
+  assert.deepEqual(countBy(dates, periodRange("today", TUESDAY), true), [1, 0, 0, 0, 0, 0]);
+});
+
+test("a subscription already set to stop brings nothing more", () => {
+  assert.equal(monthlyRevenue([sub("month", 1, 1000), sub("month", 1, 1000, { cancel_at_period_end: true }), sub("month", 1, 1000, { cancel_at: at("2027-01-05T10:00:00Z") })]), 10);
 });

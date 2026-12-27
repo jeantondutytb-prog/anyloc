@@ -2,7 +2,7 @@ export const int = (n: number) => Math.round(n).toLocaleString("fr-FR");
 export const eur = (n: number, cents = false) =>
   n.toLocaleString("fr-FR", { style: "currency", currency: "EUR", minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: cents ? 2 : 0 });
 export const pct = (ratio: number, digits = 0) =>
-  `${(ratio * 100).toLocaleString("fr-FR", { minimumFractionDigits: digits, maximumFractionDigits: digits })} %`;
+  `${(ratio * 100).toLocaleString("fr-FR", { minimumFractionDigits: digits, maximumFractionDigits: digits })}\u00a0%`;
 /** "+12 %", "-76 %". */
 export const signedPct = (ratio: number) => `${ratio > 0 ? "+" : ""}${pct(ratio)}`;
 export const speed = (ms: number) =>
