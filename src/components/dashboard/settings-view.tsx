@@ -239,177 +239,6 @@ export function SettingsView({
           </div>
         ) : null}
 
-        <SettingsSection title="Compte">
-          <Card className="p-5">
-            <div className="flex items-start gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-pink-500/10">
-                <Mail className="h-5 w-5 text-pink-600" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="font-medium text-zinc-900">Email</p>
-                <p className="mt-1 text-sm text-zinc-600">
-                  {data?.email ?? "—"}
-                </p>
-              </div>
-            </div>
-          </Card>
-
-          <Card className="p-5">
-            <div className="flex items-start gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-pink-500/10">
-                <KeyRound className="h-5 w-5 text-pink-600" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="font-medium text-zinc-900">Modifier le mot de passe</p>
-                <p className="mt-1 text-sm text-zinc-500">
-                  Choisis un nouveau mot de passe pour te connecter à ton compte.
-                </p>
-
-                {!showPasswordForm ? (
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    className="mt-4"
-                    onClick={() => setShowPasswordForm(true)}
-                    data-track="settings_password_form_opened"
-                  >
-                    Modifier le mot de passe
-                  </Button>
-                ) : (
-                  <form action={passwordAction} className="mt-4 space-y-4">
-                    <AuthPasswordInput
-                      id="password"
-                      name="password"
-                      label="Nouveau mot de passe"
-                      autoComplete="new-password"
-                      minLength={MIN_PASSWORD_LENGTH}
-                      required
-                      showPassword={showPassword}
-                      onToggle={() => setShowPassword((value) => !value)}
-                    />
-                    <AuthPasswordInput
-                      id="confirmPassword"
-                      name="confirmPassword"
-                      label="Confirmer le mot de passe"
-                      autoComplete="new-password"
-                      minLength={MIN_PASSWORD_LENGTH}
-                      required
-                      showPassword={showConfirmPassword}
-                      onToggle={() => setShowConfirmPassword((value) => !value)}
-                    />
-
-                    {passwordState.error ? (
-                      <p className="text-sm text-red-600">{passwordState.error}</p>
-                    ) : null}
-                    {passwordState.success ? (
-                      <p className="text-sm text-emerald-600">{passwordState.success}</p>
-                    ) : null}
-
-                    <div className="flex flex-wrap gap-2">
-                      <Button type="submit" size="sm" disabled={passwordPending}>
-                        {passwordPending ? (
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                        ) : null}
-                        Enregistrer
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => setShowPasswordForm(false)}
-                      >
-                        Annuler
-                      </Button>
-                    </div>
-                  </form>
-                )}
-              </div>
-            </div>
-          </Card>
-
-          <Card className="border-red-200 p-5">
-            <div className="flex items-start gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-500/10">
-                <Trash2 className="h-5 w-5 text-red-600" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="font-medium text-zinc-900">Supprimer le compte</p>
-                <p className="mt-1 text-sm text-zinc-500">
-                  Cette action est définitive. Ton abonnement sera annulé et tes
-                  données supprimées.
-                </p>
-
-                {!showDeleteForm ? (
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    className="mt-4 border-red-200 text-red-700 hover:border-red-300 hover:bg-red-50"
-                    onClick={() => setShowDeleteForm(true)}
-                    data-track="delete_account_form_opened"
-                  >
-                    Supprimer mon compte
-                  </Button>
-                ) : (
-                  <form action={deleteAction} className="mt-4 space-y-4">
-                    <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-                      <div className="flex items-start gap-2">
-                        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-                        <p>
-                          Tape <strong>SUPPRIMER</strong> pour confirmer la
-                          suppression définitive de ton compte.
-                        </p>
-                      </div>
-                    </div>
-                    <div>
-                      <label
-                        className="text-sm font-medium text-zinc-700"
-                        htmlFor="confirmation"
-                      >
-                        Confirmation
-                      </label>
-                      <input
-                        id="confirmation"
-                        name="confirmation"
-                        className="mt-1.5 w-full rounded-xl border border-zinc-200 bg-white px-4 py-3 text-base text-zinc-900 outline-none sm:text-sm transition-colors placeholder:text-zinc-400 focus:border-red-400 focus:ring-2 focus:ring-red-400/20"
-                        placeholder="SUPPRIMER"
-                        required
-                      />
-                    </div>
-
-                    {deleteState.error ? (
-                      <p className="text-sm text-red-600">{deleteState.error}</p>
-                    ) : null}
-
-                    <div className="flex flex-wrap gap-2">
-                      <Button
-                        type="submit"
-                        size="sm"
-                        disabled={deletePending}
-                        className="bg-red-600 hover:bg-red-700"
-                      >
-                        {deletePending ? (
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                        ) : null}
-                        Supprimer définitivement
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => setShowDeleteForm(false)}
-                      >
-                        Annuler
-                      </Button>
-                    </div>
-                  </form>
-                )}
-              </div>
-            </div>
-          </Card>
-        </SettingsSection>
-
         <SettingsSection title="Abonnement">
           <Card className="p-5">
             <div className="flex items-start gap-3">
@@ -676,6 +505,177 @@ export function SettingsView({
                     Voir toutes les factures
                   </BillingPortalButton>
                 ) : null}
+              </div>
+            </div>
+          </Card>
+        </SettingsSection>
+
+        <SettingsSection title="Compte">
+          <Card className="p-5">
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-pink-500/10">
+                <Mail className="h-5 w-5 text-pink-600" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="font-medium text-zinc-900">Email</p>
+                <p className="mt-1 text-sm text-zinc-600">
+                  {data?.email ?? "—"}
+                </p>
+              </div>
+            </div>
+          </Card>
+
+          <Card className="p-5">
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-pink-500/10">
+                <KeyRound className="h-5 w-5 text-pink-600" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="font-medium text-zinc-900">Modifier le mot de passe</p>
+                <p className="mt-1 text-sm text-zinc-500">
+                  Choisis un nouveau mot de passe pour te connecter à ton compte.
+                </p>
+
+                {!showPasswordForm ? (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    className="mt-4"
+                    onClick={() => setShowPasswordForm(true)}
+                    data-track="settings_password_form_opened"
+                  >
+                    Modifier le mot de passe
+                  </Button>
+                ) : (
+                  <form action={passwordAction} className="mt-4 space-y-4">
+                    <AuthPasswordInput
+                      id="password"
+                      name="password"
+                      label="Nouveau mot de passe"
+                      autoComplete="new-password"
+                      minLength={MIN_PASSWORD_LENGTH}
+                      required
+                      showPassword={showPassword}
+                      onToggle={() => setShowPassword((value) => !value)}
+                    />
+                    <AuthPasswordInput
+                      id="confirmPassword"
+                      name="confirmPassword"
+                      label="Confirmer le mot de passe"
+                      autoComplete="new-password"
+                      minLength={MIN_PASSWORD_LENGTH}
+                      required
+                      showPassword={showConfirmPassword}
+                      onToggle={() => setShowConfirmPassword((value) => !value)}
+                    />
+
+                    {passwordState.error ? (
+                      <p className="text-sm text-red-600">{passwordState.error}</p>
+                    ) : null}
+                    {passwordState.success ? (
+                      <p className="text-sm text-emerald-600">{passwordState.success}</p>
+                    ) : null}
+
+                    <div className="flex flex-wrap gap-2">
+                      <Button type="submit" size="sm" disabled={passwordPending}>
+                        {passwordPending ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : null}
+                        Enregistrer
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setShowPasswordForm(false)}
+                      >
+                        Annuler
+                      </Button>
+                    </div>
+                  </form>
+                )}
+              </div>
+            </div>
+          </Card>
+
+          <Card className="border-red-200 p-5">
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-500/10">
+                <Trash2 className="h-5 w-5 text-red-600" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="font-medium text-zinc-900">Supprimer le compte</p>
+                <p className="mt-1 text-sm text-zinc-500">
+                  Cette action est définitive. Ton abonnement sera annulé et tes
+                  données supprimées.
+                </p>
+
+                {!showDeleteForm ? (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    className="mt-4 border-red-200 text-red-700 hover:border-red-300 hover:bg-red-50"
+                    onClick={() => setShowDeleteForm(true)}
+                    data-track="delete_account_form_opened"
+                  >
+                    Supprimer mon compte
+                  </Button>
+                ) : (
+                  <form action={deleteAction} className="mt-4 space-y-4">
+                    <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                      <div className="flex items-start gap-2">
+                        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                        <p>
+                          Tape <strong>SUPPRIMER</strong> pour confirmer la
+                          suppression définitive de ton compte.
+                        </p>
+                      </div>
+                    </div>
+                    <div>
+                      <label
+                        className="text-sm font-medium text-zinc-700"
+                        htmlFor="confirmation"
+                      >
+                        Confirmation
+                      </label>
+                      <input
+                        id="confirmation"
+                        name="confirmation"
+                        className="mt-1.5 w-full rounded-xl border border-zinc-200 bg-white px-4 py-3 text-base text-zinc-900 outline-none sm:text-sm transition-colors placeholder:text-zinc-400 focus:border-red-400 focus:ring-2 focus:ring-red-400/20"
+                        placeholder="SUPPRIMER"
+                        required
+                      />
+                    </div>
+
+                    {deleteState.error ? (
+                      <p className="text-sm text-red-600">{deleteState.error}</p>
+                    ) : null}
+
+                    <div className="flex flex-wrap gap-2">
+                      <Button
+                        type="submit"
+                        size="sm"
+                        disabled={deletePending}
+                        className="bg-red-600 hover:bg-red-700"
+                      >
+                        {deletePending ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : null}
+                        Supprimer définitivement
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setShowDeleteForm(false)}
+                      >
+                        Annuler
+                      </Button>
+                    </div>
+                  </form>
+                )}
               </div>
             </div>
           </Card>
