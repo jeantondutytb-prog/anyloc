@@ -46,7 +46,7 @@ const ESCALATION_HOLD_MS = 24 * 60 * 60 * 1000;
 const UNIQUE_VIOLATION = "23505";
 
 const DEFAULT_HANDOVER_REPLY =
-  "Je passe ta demande à un membre de l'équipe, il reprend la conversation ici et te répond au plus vite.";
+  "Je passe ta demande à l'équipe, quelqu'un regarde ça et te répond ici.";
 
 export function getSupportAgentMode(): SupportAgentMode {
   const mode = process.env.CRISP_AGENT_MODE;
