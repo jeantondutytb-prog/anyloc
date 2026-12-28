@@ -45,6 +45,14 @@ describe("findGuardRule", () => {
     assert.equal(findGuardRule("Je te fais un geste commercial.", asReply), "discount");
   });
 
+  it("allows saying there is no promo code, but not an offer behind it", () => {
+    assert.equal(findGuardRule("Non désolée, il n'y a aucun code promo actif.", asReply), null);
+    assert.equal(findGuardRule("On n'a pas de code promo.", asReply), null);
+    assert.equal(findGuardRule("Pas de code promo, mais je te fais une réduction.", asReply), "discount");
+    assert.equal(findGuardRule("Aucun code promo, je peux te faire -20 %.", asReply), "discount");
+    assert.equal(findGuardRule("Aucun code promo. Je te fais une remise.", asReply), "discount");
+  });
+
   it("catches a « zero ban » promise", () => {
     assert.equal(findGuardRule("C'est zéro ban, promis.", asReply), "ban_promise");
     assert.equal(findGuardRule("Aucun risque de ban avec Anyloc.", asReply), "ban_promise");

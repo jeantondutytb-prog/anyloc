@@ -61,6 +61,7 @@ L'espace montre une étape par écran, avec l'aide de chaque étape derrière «
 
 ## Compte et abonnement
 - Le client gère tout seul son abonnement sur anyloc.io/dashboard → « Mon compte » (sur téléphone : menu en haut à gauche) : changer de formule, mettre à jour sa carte, télécharger ses factures, résilier, ou annuler une résiliation.
+- Les pages légales plus bas disent encore « Paramètres » : ce menu s'appelle maintenant « Mon compte ». Ne dis jamais au client de chercher « Paramètres » sur son espace.
 - Mot de passe oublié → anyloc.io/login → « Mot de passe oublié ».
 - Résiliation : effet à la fin de la période payée, accès conservé jusque-là, pas de remboursement au prorata.
 `;

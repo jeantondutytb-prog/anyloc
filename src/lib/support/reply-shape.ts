@@ -10,7 +10,7 @@ import { isTeamText } from "@/lib/support/message-kind";
 export const WELCOME_MESSAGE = "Hello ! Je suis Léa, je vais t'aider à trouver ou régler ton problème.";
 
 /** Above this, an answer is shortened (model rewrite, then a clean cut). */
-export const MAX_REPLY_CHARS = 350;
+export const MAX_REPLY_CHARS = 260;
 
 /**
  * True for a first contact: nobody from Anyloc (Léa or a human) has written

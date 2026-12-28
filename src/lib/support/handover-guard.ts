@@ -19,7 +19,7 @@ export const HANDOVER_GUARD_REASONS: Record<HandoverGuardRule, string> = {
 
 /** Sent instead of a reply whose content must not reach the customer. */
 export const GUARD_HANDOVER_REPLY =
-  "Je passe ta demande à un membre de l'équipe, il reprend la conversation ici et te répond au plus vite.";
+  "Je passe ta demande à l'équipe, quelqu'un regarde ça et te répond ici.";
 
 /** Lowercase, no accents, straight apostrophes, single spaces: patterns stay simple. */
 export function normalizeForGuard(text: string) {
@@ -62,6 +62,14 @@ const DISCOUNT = [
   /-\s?\d{1,2} ?%/,
 ];
 
+/** "Il n'y a aucun code promo" is the honest answer, not an offer. */
+function isDiscountRefusal(sentence: string) {
+  return (
+    /\b(aucune?|pas de) (codes? promo|promo(tion)?s?|reductions?|remises?|coupons?)\b/.test(sentence) &&
+    !/\d|%|\b(mais|sauf|sinon|par contre|peux|peut|bientot|geste commercial)\b/.test(sentence)
+  );
+}
+
 const BAN = "ban(s|ni|nie|nis|nies|nissement|nissements)?";
 const BAN_PROMISE = [
   new RegExp(`\\bzero (risque (de |d'(etre )?)?)?${BAN}\\b`),
@@ -93,7 +101,7 @@ export function findGuardRule(
     if (REFUND_PROMISE.some((pattern) => pattern.test(sentence)) && !isGuaranteeExplanation(sentence)) {
       return "refund_promise";
     }
-    if (DISCOUNT.some((pattern) => pattern.test(sentence))) {
+    if (DISCOUNT.some((pattern) => pattern.test(sentence)) && !isDiscountRefusal(sentence)) {
       return "discount";
     }
     if (BAN_PROMISE.some((pattern) => pattern.test(sentence))) {
