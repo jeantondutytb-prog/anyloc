@@ -6,14 +6,16 @@ import Link from "next/link";
 import { ArrowLeft, ChevronDown, Download, Loader2 } from "lucide-react";
 import { CrispContactLink } from "@/components/crisp/crisp-contact-link";
 import { AppCapture, getStepVisual } from "@/components/dashboard/install-visuals";
-import { IphoneInstallView } from "@/components/dashboard/iphone-install-view";
 import { CopyPageLink } from "@/components/dashboard/setup-open-help";
 import { SetupQrCode } from "@/components/dashboard/setup-qr-code";
 import { Button } from "@/components/ui/button";
 import type { DownloadAssetInfo } from "@/hooks/use-downloads";
+import { useIosInstall } from "@/hooks/use-ios-install";
 import { track } from "@/lib/analytics/track";
 import {
   getInstallRoute,
+  getIphoneStep,
+  isAfterIphoneApp,
   readInstallProgress,
   writeInstallProgress,
   type InstallProgress,
@@ -87,7 +89,7 @@ function TextButton({
   );
 }
 
-function PositionHelp({ phone }: { phone: Phone }) {
+function PositionHelp({ phone, hasIphoneApp }: { phone: Phone; hasIphoneApp: boolean }) {
   const maps = phone === "iphone" ? "Plans" : "Google Maps";
   return (
     <>
@@ -98,7 +100,15 @@ function PositionHelp({ phone }: { phone: Phone }) {
         </p>
       </Help>
       <Help title={`Ma position ne change pas non plus dans ${maps}`}>
-        {phone === "iphone" ? (
+        {phone === "iphone" && hasIphoneApp ? (
+          <Steps>
+            <li>Allume le Wi-Fi et coupe tes autres VPN</li>
+            <li>
+              Dans l&apos;app Anyloc, ouvre les réglages, puis{" "}
+              <strong>Reconnecter cet iPhone</strong>
+            </li>
+          </Steps>
+        ) : phone === "iphone" ? (
           <p>
             Déverrouille ton iPhone, rebranche-le à ton ordi, vérifie qu&apos;Anyloc est
             ouvert, puis réessaie.
@@ -147,9 +157,45 @@ function PhoneChoice({ onChoose }: { onChoose: (phone: Phone) => void }) {
   );
 }
 
+/** Customers from before the app had its own VPN: LocalDevVPN left the App Store. */
+function UpdateCard({
+  onIphone,
+  canInstall,
+  onInstall,
+  onUpdated,
+}: {
+  onIphone: boolean;
+  canInstall: boolean;
+  onInstall: () => void;
+  onUpdated: () => void;
+}) {
+  return (
+    <div className="mt-4 rounded-2xl border border-pink-200 bg-pink-50 p-5 text-center sm:p-6">
+      <p className="font-semibold text-zinc-900">Nouvelle version d&apos;Anyloc</p>
+      <p className="mt-1 text-sm text-zinc-700">
+        Plus besoin de LocalDevVPN. Elle remplace l&apos;ancienne app.
+      </p>
+      {canInstall ? (
+        <Button size="lg" className="mt-4 w-full" onClick={onInstall}>
+          Mettre à jour Anyloc
+        </Button>
+      ) : (
+        <p className="mt-3 text-sm text-zinc-700">
+          Ouvre <strong>anyloc.io/dashboard</strong> dans Safari
+          {onIphone ? null : ", sur ton iPhone,"} pour la mettre à jour.
+        </p>
+      )}
+      <TextButton onClick={onUpdated}>C&apos;est à jour</TextButton>
+    </div>
+  );
+}
+
 type StepContent = {
   title: string;
   text?: React.ReactNode;
+  /** What to do, when one sentence isn't enough. */
+  body?: React.ReactNode;
+  error?: string | null;
   action: React.ReactNode;
   help: React.ReactNode;
 };
@@ -161,6 +207,8 @@ type InstallFlowProps = {
   hasIphoneApp: boolean;
   screen: Screen;
   detectedOs: DesktopOs;
+  /** null when unknown. */
+  iosVersion: number | null;
   accountHref: string;
   preview: boolean;
   onConnectAndroid: () => Promise<void>;
@@ -173,6 +221,7 @@ export function InstallFlow({
   hasIphoneApp,
   screen,
   detectedOs,
+  iosVersion,
   accountHref,
   preview,
   onConnectAndroid,
@@ -190,11 +239,27 @@ export function InstallFlow({
   const [connecting, setConnecting] = useState(false);
   const [connectError, setConnectError] = useState<string | null>(null);
 
-  const { phone, done } = progress;
-  const route = phone ? getInstallRoute(phone, screen, hasIphoneApp) : null;
+  // "C'est à jour": Safari's version may be wrong, so the customer has the last word.
+  const [iosConfirmed, setIosConfirmed] = useState(false);
+
+  const { phone, done, viaComputer = false } = progress;
+  const onIphoneWithApp = phone === "iphone" && screen === "iphone" && hasIphoneApp;
+  const ios = useIosInstall({ enabled: onIphoneWithApp, preview });
+  const iosState = ios.status?.eligible ? ios.status.state : null;
+  const installUrl = ios.status?.eligible ? ios.status.installUrl : null;
+
+  const pastInstall = isAfterIphoneApp(progress.step);
+  const route = phone
+    ? getInstallRoute(phone, screen, hasIphoneApp, {
+        iosVersion: iosConfirmed || pastInstall ? null : iosVersion,
+        viaComputer,
+      })
+    : null;
   const steps = route?.kind === "steps" ? route.steps : [];
   // A step saved on another route (the phone was changed) restarts at the first.
-  const index = Math.max(0, steps.indexOf(progress.step));
+  const savedStep =
+    onIphoneWithApp && iosState ? getIphoneStep(progress.step, iosState.kind) : progress.step;
+  const index = Math.max(0, steps.indexOf(savedStep));
   const step = steps[index] as InstallStep | undefined;
   const view = done ? "done" : (step ?? route?.kind ?? "choose-phone");
 
@@ -216,7 +281,8 @@ export function InstallFlow({
   const next = () => {
     const following = steps[index + 1];
     if (following) goTo(following);
-    else finish();
+    // Went through every step: this is the current app, nothing to update.
+    else update({ done: true, newApp: true });
   };
   // Lets the browser follow the clicked link before it leaves the page.
   const nextAfterLink = () => window.setTimeout(next, 300);
@@ -246,16 +312,18 @@ export function InstallFlow({
   if (!phone || !route) {
     return (
       <PhoneChoice
-        onChoose={(chosen) => update({ phone: chosen, step: "download", done: false })}
+        onChoose={(chosen) => update({ phone: chosen, step: "download", done: false, viaComputer: false })}
       />
     );
   }
 
+  const changePhone = () =>
+    update({ phone: null, step: "download", done: false, viaComputer: false });
   const footer = (
     <p className="mt-12 flex flex-wrap items-center justify-center gap-x-6 text-sm">
       <button
         type="button"
-        onClick={() => update({ phone: null, step: "download", done: false })}
+        onClick={changePhone}
         className="min-h-11 text-zinc-500 underline-offset-4 hover:underline"
       >
         Changer de téléphone
@@ -268,6 +336,11 @@ export function InstallFlow({
   const alreadyInstalled = (
     <TextButton onClick={finish}>Déjà installé</TextButton>
   );
+
+  const installApp = () => {
+    track("iphone_install_app_clicked", { source: done ? "update" : "install" });
+    if (!preview && installUrl) window.location.href = installUrl;
+  };
 
   if (done) {
     const needsComputer = phone === "iphone" && !hasIphoneApp;
@@ -287,7 +360,7 @@ export function InstallFlow({
             </p>
           ) : hasIphoneApp ? (
             <p>
-              Allume <strong>LocalDevVPN</strong>, puis ouvre l&apos;app <strong>Anyloc</strong>.
+              Sur ton iPhone, ouvre l&apos;app <strong>Anyloc</strong>.
             </p>
           ) : screen === "iphone" ? (
             <Link href="/app" className={cn(BIG_LINK, "w-full")}>
@@ -299,6 +372,15 @@ export function InstallFlow({
             </p>
           )}
         </div>
+
+        {phone === "iphone" && hasIphoneApp && !progress.newApp ? (
+          <UpdateCard
+            canInstall={Boolean(installUrl) && ios.inSafari}
+            onIphone={screen === "iphone"}
+            onInstall={installApp}
+            onUpdated={() => update({ newApp: true })}
+          />
+        ) : null}
 
         <div className="mt-6 text-center">
           <Stuck>
@@ -316,7 +398,7 @@ export function InstallFlow({
               </p>
             </Help>
           ) : null}
-          <PositionHelp phone={phone} />
+          <PositionHelp phone={phone} hasIphoneApp={hasIphoneApp} />
           <TextButton onClick={() => update({ done: false, step: "download" })}>
             Refaire l&apos;installation
           </TextButton>
@@ -327,36 +409,108 @@ export function InstallFlow({
     );
   }
 
-  if (route.kind === "iphone-app") {
+  if (route.kind === "update-ios") {
     return (
-      <div className="mx-auto max-w-lg">
-        <div className="text-center">
-          <Title>
-            Installe Anyloc sur ton iPhone
-          </Title>
-        </div>
-        <div className="mt-8">
-          <IphoneInstallView embedded />
-        </div>
-        <p className="mt-4 text-center">{alreadyInstalled}</p>
-        <div className="mt-2 text-center">
-          <Stuck>
-          <Help title="Je préfère passer par mon ordi">
-            <p>Ouvre cette page sur ton Mac ou ton PC et suis les étapes.</p>
-            <CopyPageLink href={pageUrl} label="Copier le lien" preview={preview} />
-          </Help>
-          </Stuck>
-        </div>
+      <div className="mx-auto max-w-lg text-center">
+        <Title
+          text={
+            <>
+              Avec <strong>iOS 27</strong>, Anyloc s&apos;installe sans ordi.
+            </>
+          }
+        >
+          Mets ton iPhone à jour
+        </Title>
+        <p className="mt-8 rounded-2xl border border-zinc-200 bg-white p-5 text-base text-zinc-700 shadow-sm">
+          <strong>Réglages</strong> › <strong>Général</strong> ›{" "}
+          <strong>Mise à jour logicielle</strong>
+        </p>
+        <Button size="lg" className="mt-6 w-full" onClick={() => setIosConfirmed(true)}>
+          C&apos;est à jour
+        </Button>
+        <p className="mt-4">
+          <TextButton onClick={() => update({ viaComputer: true })}>
+            Je ne peux pas : passer par un ordi
+          </TextButton>
+        </p>
+        <p>{alreadyInstalled}</p>
         {footer}
       </div>
     );
+  }
+
+  // Only Safari can install the profile, then the app.
+  if (onIphoneWithApp && route.kind === "steps" && !pastInstall) {
+    if (!ios.inSafari) {
+      return (
+        <div className="mx-auto max-w-lg text-center">
+          <Title text="C'est le seul navigateur qui peut installer Anyloc.">
+            Ouvre cette page dans Safari
+          </Title>
+          <div className="mt-8 flex justify-center rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
+            <CopyPageLink
+              href={pageUrl}
+              label="Copier le lien"
+              preview={preview}
+              emailLink={false}
+            />
+          </div>
+          <p className="mt-4">{alreadyInstalled}</p>
+          {footer}
+        </div>
+      );
+    }
+    if (!ios.status) {
+      return (
+        <div className="mx-auto max-w-lg text-center">
+          {ios.failed ? (
+            <>
+              <Title text="Vérifie ta connexion, puis réessaie.">Ça n&apos;a pas chargé</Title>
+              <Button size="lg" className="mt-7" onClick={ios.reload}>
+                Réessayer
+              </Button>
+            </>
+          ) : (
+            <p className="flex min-h-60 items-center justify-center gap-2 text-sm text-zinc-500">
+              <Loader2 className="h-4 w-4 animate-spin" />
+              Chargement…
+            </p>
+          )}
+          {footer}
+        </div>
+      );
+    }
+    if (!ios.status.eligible) {
+      return (
+        <div className="mx-auto max-w-lg text-center">
+          <Title text="Ta formule ne la comprend pas.">
+            L&apos;app iPhone est dans la formule 1 an
+          </Title>
+          <Link href={accountHref} className={cn(BIG_LINK, "mt-7")}>
+            Voir ma formule
+          </Link>
+          {footer}
+        </div>
+      );
+    }
   }
 
   if (route.kind === "use-computer") {
     return (
       <div className="mx-auto max-w-lg">
         <div className="text-center">
-          <Title text="Et prends le câble de ton iPhone.">
+          <Title
+            text={
+              hasIphoneApp ? (
+                <>
+                  Prends ton câble. Sur l&apos;ordi, choisis{" "}
+                  <strong>Mon iPhone n&apos;a pas iOS 27</strong>.
+                </>
+              ) : (
+                "Et prends le câble de ton iPhone."
+              )
+            }
+          >
             Continue sur ton ordi
           </Title>
         </div>
@@ -368,13 +522,21 @@ export function InstallFlow({
           <Help title="Je n'ai pas d'ordi">
             <p>
               {hasIphoneApp
-                ? "Ouvre cette page sur ton iPhone : ta formule permet de l'installer sans ordi."
+                ? "Mets ton iPhone à jour sur iOS 27 : tu pourras te passer d'ordi."
                 : "Avec ta formule, il en faut un allumé quand tu utilises Anyloc. Pour t'en passer, il faut la formule 1 an."}
             </p>
           </Help>
           </Stuck>
         </div>
-        <p className="mt-4 text-center">{alreadyInstalled}</p>
+        <p className="mt-4 text-center">
+          {hasIphoneApp ? (
+            <TextButton onClick={() => update({ viaComputer: false })}>
+              Installer sans ordi
+            </TextButton>
+          ) : (
+            alreadyInstalled
+          )}
+        </p>
         {footer}
       </div>
     );
@@ -383,14 +545,23 @@ export function InstallFlow({
   if (route.kind === "use-phone") {
     return (
       <div className="mx-auto max-w-lg text-center">
-        <Title>Scanne avec ton Android</Title>
+        <Title text={phone === "iphone" ? "Tout se passe dessus, sans câble." : undefined}>
+          Scanne avec ton {phone === "iphone" ? "iPhone" : "Android"}
+        </Title>
         <div className="mt-8 flex flex-col items-center gap-4 rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
           <SetupQrCode value={pageUrl} />
           <p className="text-sm text-zinc-600">
             ou ouvre <strong>anyloc.io/dashboard</strong> dessus
           </p>
         </div>
-        <p className="mt-4">{alreadyInstalled}</p>
+        {phone === "iphone" && screen === "computer" ? (
+          <p className="mt-4">
+            <TextButton onClick={() => update({ viaComputer: true, step: "download" })}>
+              Mon iPhone n&apos;a pas iOS 27
+            </TextButton>
+          </p>
+        ) : null}
+        <p className={phone === "iphone" ? undefined : "mt-4"}>{alreadyInstalled}</p>
         {footer}
       </div>
     );
@@ -627,6 +798,21 @@ export function InstallFlow({
     return {
       title: "Autorise Anyloc",
       text: "Dans les Paramètres de ton téléphone :",
+      body: (
+        <Steps>
+          <li>
+            <strong>À propos du téléphone</strong> : tape 7 fois sur{" "}
+            <strong>Numéro de build</strong>
+          </li>
+          <li>
+            <strong>Options pour les développeurs</strong> :{" "}
+            <strong>Application de position fictive</strong>
+          </li>
+          <li>
+            Choisis <strong>Anyloc</strong>
+          </li>
+        </Steps>
+      ),
       action: (
         <Button size="lg" onClick={next}>
           C&apos;est autorisé
@@ -636,16 +822,231 @@ export function InstallFlow({
     };
   }
 
+  // Stolen Device Protection can hold the profile back for about an hour.
+  const securityDelay = (
+    <Help title="« Délai de sécurité en cours »">
+      <p>
+        C&apos;est la protection contre le vol de ton iPhone. Attends environ 1 heure : il
+        t&apos;envoie une notification quand tu peux installer le profil.
+      </p>
+      <p>
+        Tu as ensuite 1 heure pour l&apos;installer, dans Réglages › Général › VPN et gestion de
+        l&apos;appareil.
+      </p>
+    </Help>
+  );
+
+  function registerStep(): StepContent {
+    const error =
+      iosState?.kind === "failed"
+        ? iosState.message
+        : ios.callbackFailed
+          ? "L'étape n'a pas abouti. Recommence."
+          : null;
+    return {
+      title: "Enregistre ton iPhone",
+      text: (
+        <>
+          Touche le bouton, puis <strong>Autoriser</strong>.
+        </>
+      ),
+      error,
+      action: (
+        <Button size="lg" onClick={ios.enroll}>
+          {error ? "Réessayer" : "Préparer mon iPhone"}
+        </Button>
+      ),
+      help: (
+        <>
+          <Help title="Rien ne se passe quand je touche le bouton">
+            <p>Vérifie que tu es bien dans Safari, sans navigation privée, puis réessaie.</p>
+          </Help>
+          {securityDelay}
+          <Help title="J'ai déjà l'app Anyloc">{alreadyInstalled}</Help>
+        </>
+      ),
+    };
+  }
+
+  function profileStep(): StepContent {
+    if (iosState?.kind === "preparing") {
+      return {
+        title: "Apple valide ton iPhone",
+        text: "En général 1 à 2 jours. Tu peux fermer cette page et revenir plus tard : rien à refaire.",
+        action: null,
+        help: (
+          <Help title="Ça fait plus de 2 jours">
+            <p>Ce n&apos;est pas normal. Écris-nous, on regarde tout de suite.</p>
+          </Help>
+        ),
+      };
+    }
+    return {
+      title: "Installe le profil",
+      text: (
+        <>
+          Ouvre <strong>Réglages</strong>, touche <strong>Profil téléchargé</strong>, puis{" "}
+          <strong>Installer</strong>. Reviens ensuite ici.
+        </>
+      ),
+      error: ios.callbackFailed ? "L'étape n'a pas abouti. Recommence depuis « Ça bloque ? »." : null,
+      action: null,
+      help: (
+        <>
+          {securityDelay}
+          <Help title="Je ne vois pas « Profil téléchargé »">
+            <p>Recommence, et touche bien « Autoriser » quand l&apos;iPhone le demande.</p>
+            <TextButton onClick={ios.enroll}>Télécharger le profil à nouveau</TextButton>
+          </Help>
+        </>
+      ),
+    };
+  }
+
+  function appStep(): StepContent {
+    return {
+      title: "Installe Anyloc",
+      text: (
+        <>
+          Touche le bouton, puis <strong>Installer</strong>. L&apos;icône arrive sur ton écran
+          d&apos;accueil.
+        </>
+      ),
+      action: (
+        <>
+          <Button size="lg" disabled={!installUrl && !preview} onClick={installApp}>
+            Installer Anyloc
+          </Button>
+          <TextButton onClick={() => update({ step: "devmode", newApp: true })}>
+            C&apos;est installé
+          </TextButton>
+        </>
+      ),
+      help: (
+        <Help title="L'icône n'apparaît pas">
+          <p>Garde le Wi-Fi allumé, recharge cette page, puis touche « Installer Anyloc ».</p>
+        </Help>
+      ),
+    };
+  }
+
+  function startStep(): StepContent {
+    return {
+      title: "Ouvre Anyloc",
+      text: (
+        <>
+          Connecte-toi, touche <strong>Commencer</strong> et autorise tout.
+        </>
+      ),
+      action: (
+        <Button size="lg" onClick={next}>
+          C&apos;est fait
+        </Button>
+      ),
+      help: (
+        <Help title="J'ai refusé une autorisation">
+          <p>Va dans Réglages › Apps › Anyloc et active tout.</p>
+        </Help>
+      ),
+    };
+  }
+
+  function devmodeStep(): StepContent {
+    return {
+      title: "Active le Mode développeur",
+      text: null,
+      body: (
+        <Steps>
+          <li>
+            Touche l&apos;icône <strong>Anyloc</strong>, puis <strong>OK</strong>
+          </li>
+          <li>
+            Dans Réglages › <strong>Confidentialité et sécurité</strong>, active{" "}
+            <strong>Mode développeur</strong>
+          </li>
+          <li>
+            Après le redémarrage, touche <strong>Activer</strong>
+          </li>
+        </Steps>
+      ),
+      action: (
+        <Button size="lg" onClick={next}>
+          C&apos;est activé
+        </Button>
+      ),
+      help: (
+        <Help title="Je ne trouve pas « Mode développeur »">
+          <p>
+            Ouvre l&apos;app grise Réglages, pas les réglages d&apos;Anyloc. Il est vers le bas,
+            sous « Sécurité ». S&apos;il n&apos;y est pas, touche l&apos;icône Anyloc et « OK », puis
+            rouvre Réglages.
+          </p>
+        </Help>
+      ),
+    };
+  }
+
+  function pairStep(): StepContent {
+    return {
+      title: "Relie Anyloc",
+      text: null,
+      body: (
+        <Steps>
+          <li>
+            Retourne dans Réglages, sur <strong>Mode développeur</strong>
+          </li>
+          <li>
+            Touche <strong>Pair with Anyloc</strong> et tape le code reçu
+          </li>
+        </Steps>
+      ),
+      action: (
+        <Button size="lg" onClick={next}>
+          C&apos;est fait
+        </Button>
+      ),
+      help: (
+        <>
+          <Help title="Je ne vois pas « Pair with Anyloc »">
+            <Steps>
+              <li>Allume le Wi-Fi</li>
+              <li>
+                Réglages › Apps › Anyloc : active <strong>Réseau local</strong>
+              </li>
+              <li>Dans Anyloc, touche à nouveau « Commencer »</li>
+            </Steps>
+          </Help>
+          <Help title="Je n'ai pas reçu le code">
+            <p>Reviens dans Anyloc : il est affiché en grand.</p>
+          </Help>
+        </>
+      ),
+    };
+  }
+
   function cityStep(): StepContent {
     return {
       title: "Choisis ta ville",
-      text: isAndroid ? "Dans l'app Anyloc." : "Puis clique sur « Appliquer la position ».",
+      text: onIphoneWithApp
+        ? "Dans Anyloc, autorise le VPN, puis touche une ville."
+        : isAndroid
+          ? "Dans l'app Anyloc."
+          : "Puis clique sur « Appliquer la position ».",
       action: (
         <Button size="lg" onClick={next}>
           Ma position a changé
         </Button>
       ),
-      help: <PositionHelp phone={phone!} />,
+      help: (
+        <>
+          {onIphoneWithApp ? (
+            <Help title="Ça bloque sur le VPN">
+              <p>Coupe tes autres VPN, puis touche « Réessayer » dans Anyloc.</p>
+            </Help>
+          ) : null}
+          <PositionHelp phone={phone!} hasIphoneApp={hasIphoneApp} />
+        </>
+      ),
     };
   }
 
@@ -656,16 +1057,24 @@ export function InstallFlow({
     connect: connectStep,
     plug: plugStep,
     allow: allowStep,
+    register: registerStep,
+    profile: profileStep,
+    app: appStep,
+    start: startStep,
+    devmode: devmodeStep,
+    pair: pairStep,
     city: cityStep,
   }[current]();
-  const visual = getStepVisual(current, phone, os);
+  const visual = current === "profile" && iosState?.kind === "preparing"
+      ? null
+      : getStepVisual(current, phone, os, screen);
 
   return (
     <div className={visual ? "mx-auto max-w-4xl" : "mx-auto max-w-lg"}>
       <div className={cn("grid items-start gap-10", visual && "lg:grid-cols-2 lg:gap-14")}>
         <div className="min-w-0">
           <div className="mb-6 flex min-h-11 items-center gap-3">
-            {index > 0 ? (
+            {index > 0 && !(onIphoneWithApp && index < 3) ? (
               <button
                 type="button"
                 onClick={() => goTo(steps[index - 1])}
@@ -692,36 +1101,37 @@ export function InstallFlow({
           </div>
 
           <Title text={content.text}>{content.title}</Title>
-          {current === "allow" ? (
-            <div className="mt-5 text-base text-zinc-700">
-              <Steps>
-                <li>
-                  <strong>À propos du téléphone</strong> : tape 7 fois sur{" "}
-                  <strong>Numéro de build</strong>
-                </li>
-                <li>
-                  <strong>Options pour les développeurs</strong> :{" "}
-                  <strong>Application de position fictive</strong>
-                </li>
-                <li>
-                  Choisis <strong>Anyloc</strong>
-                </li>
-              </Steps>
-            </div>
+          {content.body ? (
+            <div className="mt-5 text-base text-zinc-700">{content.body}</div>
           ) : null}
+          {content.error ? (
+            <p className="mt-5 rounded-xl bg-red-50 p-3 text-sm text-red-700">{content.error}</p>
+          ) : null}
+          {content.action ? (
           <div className="mt-7 [&>a]:w-full [&>button]:w-full sm:[&>a]:w-auto sm:[&>button]:w-auto">
             {content.action}
           </div>
+          ) : null}
           {connectError ? <p className="mt-3 text-sm text-red-600">{connectError}</p> : null}
           {/* On a phone the picture comes before the help. */}
           {visual ? <div className="mt-8 lg:hidden">{visual}</div> : null}
           <div className="mt-6">
-            {current === "download" ? content.help : <Stuck>{content.help}</Stuck>}
+            {current === "download" ? (
+              content.help
+            ) : (
+              <Stuck>
+                {content.help}
+                <Help title="J'ai changé de téléphone">
+                  <TextButton onClick={changePhone}>Choisir mon téléphone</TextButton>
+                </Help>
+              </Stuck>
+            )}
           </div>
         </div>
         {visual ? <div className="hidden lg:block lg:pt-14">{visual}</div> : null}
       </div>
-      {footer}
+      {/* Past the first screen, the menu has the account and the help has the phone. */}
+      {current === "download" ? footer : null}
     </div>
   );
 }

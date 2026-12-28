@@ -257,9 +257,6 @@ export function DashboardPhoneSetup({
           <p className="mt-1 text-xs leading-relaxed text-amber-800/90">
             Ton téléphone est déjà enregistré. Ouvre simplement l&apos;app{" "}
             <strong>Anyloc</strong> sur ton tel et laisse-la ouverte.
-            {platform === "ios"
-              ? " Sur iPhone, vérifie aussi que l'app LocalDevVPN est bien connectée (bouton vert)."
-              : null}
           </p>
         </div>
         <Link href={`/dashboard/installation?platform=${platform}`}>

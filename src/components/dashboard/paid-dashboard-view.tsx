@@ -187,6 +187,7 @@ export function PaidDashboardView({
             hasIphoneApp={track === "iphone"}
             screen={device.isIos ? "iphone" : device.isAndroid ? "android" : "computer"}
             detectedOs={device.desktopOs}
+            iosVersion={device.iosVersion}
             accountHref={dashboardHref(basePath, "account")}
             preview={preview}
             onConnectAndroid={openAndroidApp}
