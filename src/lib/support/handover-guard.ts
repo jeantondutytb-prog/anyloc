@@ -19,7 +19,7 @@ export const HANDOVER_GUARD_REASONS: Record<HandoverGuardRule, string> = {
 
 /** Sent instead of a reply whose content must not reach the customer. */
 export const GUARD_HANDOVER_REPLY =
-  "Je passe ta demande à un membre de l'équipe, il reprend la conversation ici et te répond au plus vite.";
+  "Je passe ta demande à l'équipe, quelqu'un regarde ça et te répond ici.";
 
 /** Lowercase, no accents, straight apostrophes, single spaces: patterns stay simple. */
 export function normalizeForGuard(text: string) {
@@ -62,6 +62,24 @@ const DISCOUNT = [
   /-\s?\d{1,2} ?%/,
 ];
 
+const DISCOUNT_REFUSAL =
+  /\b(aucune?|pas de) (codes? promo|promo(tion)?s?|reductions?|remises?|coupons?)\b/g;
+
+/** Anything that could turn the rest of a refusal into an offer. */
+const OFFER_HINT =
+  /\d|%|\b(mais|sauf|sinon|par contre|bientot|peux|peut|pourrai[st]?|fai[st]|ferai|offre|offrir|accorde|donne|propose|envoie|applique|mois offert|gratuit(e|s|es)?|moins cher)\b/;
+
+/**
+ * "Il n'y a aucun code promo" is the honest answer, not an offer. Only the
+ * refusal itself is forgiven: the rest of the sentence is checked again.
+ */
+function isDiscountRefusal(sentence: string) {
+  const rest = sentence.replace(DISCOUNT_REFUSAL, " ");
+  return (
+    rest !== sentence && !OFFER_HINT.test(rest) && !DISCOUNT.some((pattern) => pattern.test(rest))
+  );
+}
+
 const BAN = "ban(s|ni|nie|nis|nies|nissement|nissements)?";
 const BAN_PROMISE = [
   new RegExp(`\\bzero (risque (de |d'(etre )?)?)?${BAN}\\b`),
@@ -76,6 +94,9 @@ const ANNOUNCED_HANDOVER = [
   /\bje (passe|donne) la main\b/,
   /\bje (previens|previens tout de suite|contacte) (l'equipe|un membre|quelqu'un|jean)\b/,
   /\b(un membre|quelqu'un|une personne) de (l'equipe|notre equipe) (va|reprend|te repond|revient|te recontacte|prend le relais|s'en occupe)\b/,
+  /\bquelqu'un (de (l'equipe|notre equipe) )?(regarde|verifie|reprend|prend|repond|te repond|revient|s'en occupe)\b/,
+  /\b(un membre|une personne) de (l'equipe|notre equipe) (regarde|verifie|repond)\b/,
+  /\bl'equipe (regarde|repond)\b/,
   /\bl'equipe (va|reprend|te repond|revient vers toi|te recontacte|prend le relais|s'en occupe)\b/,
 ];
 
@@ -89,11 +110,14 @@ export function findGuardRule(
   text: string,
   { checkAnnouncedHandover }: { checkAnnouncedHandover: boolean }
 ): HandoverGuardRule | null {
+  // A forbidden promise anywhere in the text wins over an announced handover,
+  // which would let the original text reach the customer.
+  let announced = false;
   for (const sentence of sentences(text)) {
     if (REFUND_PROMISE.some((pattern) => pattern.test(sentence)) && !isGuaranteeExplanation(sentence)) {
       return "refund_promise";
     }
-    if (DISCOUNT.some((pattern) => pattern.test(sentence))) {
+    if (DISCOUNT.some((pattern) => pattern.test(sentence)) && !isDiscountRefusal(sentence)) {
       return "discount";
     }
     if (BAN_PROMISE.some((pattern) => pattern.test(sentence))) {
@@ -104,10 +128,10 @@ export function findGuardRule(
       ANNOUNCED_HANDOVER.some((pattern) => pattern.test(sentence)) &&
       !isHandoverOffer(sentence)
     ) {
-      return "announced_handover";
+      announced = true;
     }
   }
-  return null;
+  return announced ? "announced_handover" : null;
 }
 
 /**

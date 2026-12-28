@@ -16,10 +16,11 @@ import {
 const plan = (id: string) => PLANS.find((candidate) => candidate.id === id)!;
 
 describe("quiz paywall helpers", () => {
-  it("prices a month exactly, to the cent", () => {
+  it("prices a month rounded up to 10 cents, never below the real cost", () => {
     assert.equal(getPerMonthPrice(plan("monthly")), "9,90");
-    assert.equal(getPerMonthPrice(plan("6months")), "5,82");
-    assert.equal(getPerMonthPrice(plan("annual")), "4,08");
+    assert.equal(getPerMonthPrice(plan("6months")), "5,90");
+    assert.equal(getPerMonthPrice(plan("annual")), "4,10");
+    assert.equal(getPerMonthPrice(plan("quarter_v4")), "6,60");
   });
 
   it("computes the savings against the monthly plan", () => {
@@ -56,12 +57,12 @@ describe("quiz paywall helpers", () => {
     const monthly = plan("monthly");
     assert.deepEqual(getPlanValueCard(plan("annual"), monthly), {
       kind: "savings",
-      title: "4,08 € par mois avec l'annuel",
+      title: "4,10 € par mois avec l'annuel",
       text: "59 % moins cher que le mensuel, et l'iPhone s'installe sans ordi.",
     });
     assert.deepEqual(getPlanValueCard(plan("6months"), monthly), {
       kind: "savings",
-      title: "5,82 € par mois sur 6 mois",
+      title: "5,90 € par mois sur 6 mois",
       text: "41 % moins cher que le mensuel.",
     });
     assert.deepEqual(getPlanValueCard(monthly, monthly), {

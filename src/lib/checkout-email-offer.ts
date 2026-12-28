@@ -61,13 +61,15 @@ const MONTHLY: EmailOffer = {
   scope: "sans engagement, annulable en 1 clic",
 };
 
-/** Plans of the live grids (v1 and v3); the others get the reminder only. */
+/** Plans of the live grids (v1, v3 and v4); the others get the reminder only. */
 export const EMAIL_OFFERS: Record<string, EmailOffer> = {
   lifetime: LIFETIME,
   annual: ANNUAL,
   annual_v3: ANNUAL,
   monthly: MONTHLY,
   monthly_v3: MONTHLY,
+  annual_v4: ANNUAL,
+  monthly_v4: MONTHLY,
 };
 
 export function getEmailOffer(planId: string): EmailOffer | null {

@@ -45,6 +45,47 @@ describe("findGuardRule", () => {
     assert.equal(findGuardRule("Je te fais un geste commercial.", asReply), "discount");
   });
 
+  it("allows saying there is no promo code, but not an offer behind it", () => {
+    assert.equal(findGuardRule("Non désolée, il n'y a aucun code promo actif.", asReply), null);
+    assert.equal(findGuardRule("On n'a pas de code promo.", asReply), null);
+    assert.equal(findGuardRule("Pas de code promo, mais je te fais une réduction.", asReply), "discount");
+    assert.equal(findGuardRule("Aucun code promo, je peux te faire -20 %.", asReply), "discount");
+    assert.equal(findGuardRule("Aucun code promo. Je te fais une remise.", asReply), "discount");
+    assert.equal(findGuardRule("Pas de code promo, je te fais une remise.", asReply), "discount");
+    assert.equal(findGuardRule("Aucun code promo : je t'offre le premier mois.", asReply), "discount");
+    assert.equal(findGuardRule("Pas de code promo et je t'accorde un geste commercial.", asReply), "discount");
+    assert.equal(findGuardRule("Pas de réduction, on t'enlève la moitié avec un coupon.", asReply), "discount");
+  });
+
+  it("catches a handover announced in Léa's new wording", () => {
+    for (const text of [
+      "Quelqu'un de l'équipe regarde et te répond ici.",
+      "Je passe ta demande à l'équipe, quelqu'un regarde ça et te répond ici.",
+      "Ce n'est pas normal. Envoie-moi ton email, quelqu'un de l'équipe vérifie.",
+      "Un membre de l'équipe regarde ton dossier.",
+      "L'équipe regarde ton cas.",
+    ]) {
+      assert.equal(findGuardRule(text, asReply), "announced_handover", text);
+    }
+    assert.equal(
+      findGuardRule("Si tu préfères parler à quelqu'un de l'équipe, je peux passer la main.", asReply),
+      null
+    );
+  });
+
+  it("puts a forbidden promise before an announced handover, whatever the order", () => {
+    for (const [text, rule] of [
+      ["Quelqu'un de l'équipe vérifie. Je te rembourse aujourd'hui.", "refund_promise"],
+      ["Je passe la main à l'équipe. Je te fais une réduction.", "discount"],
+      ["L'équipe regarde ton cas. Aucun risque de ban.", "ban_promise"],
+    ] as const) {
+      const result = enforceHandover({ action: "reply", reply: text, internalNote: "" });
+      assert.equal(result.rule, rule, text);
+      assert.equal(result.decision.action, "escalate");
+      assert.equal(result.decision.action === "escalate" && result.decision.reply, GUARD_HANDOVER_REPLY);
+    }
+  });
+
   it("catches a « zero ban » promise", () => {
     assert.equal(findGuardRule("C'est zéro ban, promis.", asReply), "ban_promise");
     assert.equal(findGuardRule("Aucun risque de ban avec Anyloc.", asReply), "ban_promise");
