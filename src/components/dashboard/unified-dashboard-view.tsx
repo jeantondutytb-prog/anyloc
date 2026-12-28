@@ -8,6 +8,7 @@ import {
   PaidDashboardView,
   type InstallTrack,
 } from "@/components/dashboard/paid-dashboard-view";
+import type { DownloadsResponse } from "@/hooks/use-downloads";
 import { SettingsView } from "@/components/dashboard/settings-view";
 import { dashboardHref, getDashboardBasePath } from "@/lib/dashboard-paths";
 
@@ -28,9 +29,11 @@ function readTab(value: string | null): Tab {
 function UnifiedDashboardContent({
   preview = false,
   track,
+  downloads,
 }: {
   preview?: boolean;
   track: InstallTrack;
+  downloads: DownloadsResponse | null;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -45,7 +48,7 @@ function UnifiedDashboardContent({
   }, [activeTab, basePath, router]);
 
   if (activeTab === "home" || activeTab === "install") {
-    return <PaidDashboardView preview={preview} track={track} />;
+    return <PaidDashboardView preview={preview} track={track} downloads={downloads} />;
   }
 
   return (
@@ -67,9 +70,11 @@ function UnifiedDashboardContent({
 export function UnifiedDashboardView({
   preview = false,
   track = "desktop",
+  downloads = null,
 }: {
   preview?: boolean;
   track?: InstallTrack;
+  downloads?: DownloadsResponse | null;
 } = {}) {
   return (
     <Suspense
@@ -80,7 +85,7 @@ export function UnifiedDashboardView({
         </div>
       }
     >
-      <UnifiedDashboardContent preview={preview} track={track} />
+      <UnifiedDashboardContent preview={preview} track={track} downloads={downloads} />
     </Suspense>
   );
 }

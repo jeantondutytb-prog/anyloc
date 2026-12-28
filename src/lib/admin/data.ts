@@ -7,7 +7,7 @@ import { daysOf, isOneDay, periodRange, previousRange, type PeriodKey, type Rang
 import { hogql, inTurn } from "./posthog";
 import { findPriority } from "./priority";
 import * as q from "./queries";
-import { canceledSubscriptions, chargesIn } from "./stripe-lists";
+import { canceledSubscriptions, chargesIn, movesIn, subscriptionsIn } from "./stripe-lists";
 import { gainsSince, lastReadings } from "./tiktok-store";
 import { buildTikTok } from "./tiktok";
 import { buildFixes, buildProblems, buildReasons, parseActivation, parseDaily, parseFunnel, parsePages } from "./site";
@@ -25,7 +25,7 @@ export async function loadMoney(period: PeriodKey, now: Date) {
     chargesIn({ start: before.start, end: range.end }),
     stripe.subscriptions.list({ status: "active", ...page }).autoPagingToArray(all),
     stripe.subscriptions.list({ status: "past_due", ...page }).autoPagingToArray(all),
-    stripe.subscriptions.list({ status: "all", created: { gte: before.start, lt: range.end }, ...page }).autoPagingToArray(all),
+    subscriptionsIn({ start: before.start, end: range.end }),
     canceledSubscriptions(now),
   ]);
 
@@ -65,12 +65,10 @@ export async function loadMoney(period: PeriodKey, now: Date) {
 export async function loadProfit(period: PeriodKey, now: Date) {
   if (!stripe) throw new Error("clé Stripe absente");
   const range = periodRange(period, now);
-  const inRange = { created: { gte: range.start, lt: range.end }, limit: 100 } as const;
-  const all = { limit: 10_000 } as const;
   const [charges, moves, created, expenses] = await Promise.all([
     chargesIn(range),
-    stripe.balanceTransactions.list(inRange).autoPagingToArray(all),
-    stripe.subscriptions.list({ status: "all", ...inRange }).autoPagingToArray(all),
+    movesIn(range),
+    subscriptionsIn(range),
     listExpenses(),
   ]);
   return { range, revenue: revenue(charges, range), stripe: stripeCosts(moves), started: started(created, range), expenses };

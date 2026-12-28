@@ -18,6 +18,7 @@ export type DownloadsResponse = {
   isClipper?: boolean;
   needsSetupPassword?: boolean;
   subscriptionStatus: string | null;
+  planId: string | null;
   assets: DownloadAssetInfo[];
 };
 

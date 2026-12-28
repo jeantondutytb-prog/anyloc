@@ -49,7 +49,20 @@ function client() {
 
 export async function chargesIn(range: Range): Promise<Stripe.Charge[]> {
   const api = client();
-  return (await Promise.all(pieces(range, 7).map((r) => inQueue(() => api.charges.list(created(r)).autoPagingToArray(all))))).flat();
+  // About 30 a day, declined ones included: 3 days fit in one page.
+  return (await Promise.all(pieces(range, 3).map((r) => inQueue(() => api.charges.list(created(r)).autoPagingToArray(all))))).flat();
+}
+
+/** Every subscription created in the range, whatever became of it. */
+export async function subscriptionsIn(range: Range): Promise<Stripe.Subscription[]> {
+  const api = client();
+  return (await Promise.all(pieces(range, 7).map((r) => inQueue(() => api.subscriptions.list({ status: "all", ...created(r) }).autoPagingToArray(all))))).flat();
+}
+
+/** Every move on the Stripe balance in the range. */
+export async function movesIn(range: Range): Promise<Stripe.BalanceTransaction[]> {
+  const api = client();
+  return (await Promise.all(pieces(range, 7).map((r) => inQueue(() => api.balanceTransactions.list(created(r)).autoPagingToArray(all))))).flat();
 }
 
 /** All of them: one that stops today may have started months ago. */
