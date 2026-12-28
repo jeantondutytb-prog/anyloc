@@ -19,6 +19,6 @@ export function describeIphoneApp(profile: ProfileForIphoneApp) {
       Boolean(profile.plan_id && IOS_ADHOC_ELIGIBLE_PLANS.has(profile.plan_id)));
 
   return eligible
-    ? "App iPhone : incluse (formule 1 an ou accès clippeur/admin), installable sans ordinateur."
+    ? "App iPhone : incluse (formule 1 an ou accès clippeur/admin), installable sans ordinateur sur iOS 27 ou plus récent."
     : "App iPhone : non incluse dans sa formule. Sur iPhone, c'est l'ordinateur qui tient la position (Anyloc ouvert sur l'ordi, iPhone en USB ou sur le même Wi-Fi) : ne lui parle pas d'app iPhone.";
 }

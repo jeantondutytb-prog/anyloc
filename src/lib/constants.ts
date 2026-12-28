@@ -64,7 +64,7 @@ export const CHECKOUT_PAY_CONSENT =
 
 /** Prérequis matériel affiché sur chaque plan, avant l'achat. */
 export const DEVICE_REQUIREMENT_NOTE =
-  "iPhone : il faut un ordinateur (Mac ou PC), qui tient ta position, sauf avec la formule 1 an : l'app iPhone marche sans ordi. Android : aucun ordinateur requis.";
+  "iPhone : il faut un ordinateur (Mac ou PC), qui tient ta position, sauf avec la formule 1 an : l'app iPhone marche sans ordi (iOS 27 ou plus récent). Android : aucun ordinateur requis.";
 
 export const PAYWALL_TESTIMONIALS = [
   {
@@ -477,12 +477,12 @@ export const FAQ = [
   {
     q: "Ça passe sur iPhone et Android ?",
     a:
-      "Oui. Sur Android : 3 étapes sur le tel, sans ordi. Sur iPhone, il faut un Mac ou un PC (limite Apple). Avec la formule 1 an, l'app iPhone s'installe sans ordi et tu gères ta loc depuis l'iPhone. En mensuel, 6 mois ou à vie, c'est l'ordi qui change et tient ta position.",
+      "Oui. Sur Android : 3 étapes sur le tel, sans ordi. Sur iPhone avec la formule 1 an : l'app s'installe sans ordi (iOS 27 ou plus récent) et tu gères ta loc depuis l'iPhone. En mensuel, 6 mois ou à vie, c'est l'ordi qui change et tient ta position.",
   },
   {
     q: "Faut-il garder le Mac branché ?",
     a:
-      "Avec la formule 1 an, non : l'app iPhone s'installe sans ordi, et avec LocalDevVPN allumée tout se gère depuis ton tel. En mensuel, 6 mois ou à vie, c'est l'ordi qui tient ta position : en USB, ou sans câble sur le même Wi-Fi, avec Anyloc ouvert et l'ordi éveillé.",
+      "Avec la formule 1 an, non : l'app iPhone s'installe sans ordi (iOS 27 ou plus récent) et tout se gère depuis ton tel. En mensuel, 6 mois ou à vie, c'est l'ordi qui tient ta position : en USB, ou sans câble sur le même Wi-Fi, avec Anyloc ouvert et l'ordi éveillé.",
   },
   {
     q: "Faut jailbreaker ou bidouiller le tel ?",

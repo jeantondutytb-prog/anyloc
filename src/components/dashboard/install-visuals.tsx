@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { ArrowRight, Folder, Laptop, Smartphone } from "lucide-react";
-import type { InstallStep, Phone } from "@/lib/install-flow";
+import type { InstallStep, Phone, Screen } from "@/lib/install-flow";
 import type { DesktopOs } from "@/lib/platform";
 
 /** Real captures of the desktop app (apps/setup, preview mode), 2x. */
@@ -33,6 +33,67 @@ export function AppCapture({ name }: { name: keyof typeof CAPTURES }) {
       alt={alt}
       unoptimized
       className="mx-auto h-auto max-h-[440px] w-auto max-w-full rounded-2xl border border-zinc-200 shadow-xl shadow-zinc-900/10"
+    />
+  );
+}
+
+type PhoneCaptureStep = "register" | "profile" | "app" | "devmode" | "pair" | "city";
+
+/**
+ * Real captures of the iPhone, per step of the install without a computer.
+ * A step without its capture shows none.
+ */
+const PHONE_CAPTURES: Partial<
+  Record<PhoneCaptureStep, { src: string; width: number; height: number; alt: string }>
+> = {
+  register: {
+    src: "/install/iphone-autoriser.webp",
+    width: 1042,
+    height: 416,
+    alt: "Fenêtre de l'iPhone avec le bouton « Autoriser »",
+  },
+  profile: {
+    src: "/install/iphone-profil.webp",
+    width: 1170,
+    height: 560,
+    alt: "Réglages de l'iPhone, ligne « Profil téléchargé »",
+  },
+  app: {
+    src: "/install/iphone-installer.webp",
+    width: 1002,
+    height: 613,
+    alt: "Fenêtre de l'iPhone avec le bouton « Installer »",
+  },
+  devmode: {
+    src: "/install/iphone-securite.webp",
+    width: 1170,
+    height: 420,
+    alt: "Réglages de l'iPhone, ligne « Mode développeur » sous « Sécurité »",
+  },
+  pair: {
+    src: "/install/iphone-mode-dev.webp",
+    width: 1170,
+    height: 560,
+    alt: "Page Mode développeur avec la ligne « Pair with Anyloc »",
+  },
+  city: {
+    src: "/install/iphone-carte.webp",
+    width: 1170,
+    height: 1808,
+    alt: "Carte de l'app Anyloc avec New York en position active",
+  },
+};
+
+function PhoneCapture({ step }: { step: PhoneCaptureStep }) {
+  const capture = PHONE_CAPTURES[step];
+  if (!capture) return null;
+  const { alt, ...image } = capture;
+  return (
+    <Image
+      {...image}
+      alt={alt}
+      unoptimized
+      className="mx-auto h-auto max-h-[520px] w-auto max-w-full rounded-3xl border border-zinc-200 shadow-xl shadow-zinc-900/10"
     />
   );
 }
@@ -166,7 +227,8 @@ function WindowsClicks() {
 export function getStepVisual(
   step: InstallStep,
   phone: Phone,
-  os: DesktopOs
+  os: DesktopOs,
+  screen: Screen
 ): React.ReactNode {
   switch (step) {
     case "download":
@@ -179,8 +241,18 @@ export function getStepVisual(
     case "plug":
       return <AppCapture name="plug" />;
     case "allow":
+    case "start":
       return null;
+    case "register":
+    case "profile":
+    case "app":
+    case "devmode":
+    case "pair":
+      return PHONE_CAPTURES[step] ? <PhoneCapture step={step} /> : null;
     case "city":
+      if (phone === "iphone" && screen === "iphone") {
+        return PHONE_CAPTURES.city ? <PhoneCapture step="city" /> : null;
+      }
       return phone === "iphone" ? <AppCapture name="city" /> : null;
   }
 }

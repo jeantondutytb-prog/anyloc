@@ -50,7 +50,7 @@ export function buildActivationHelpEmail({ appUrl }: { appUrl: string }): Activa
   ];
   const steps = [
     "Ouvre ton espace Anyloc et suis les 3 étapes.",
-    "Sur iPhone : installe Anyloc sur ton Mac ou ton PC, puis branche ton iPhone avec son câble. Avec la formule 1 an, tu peux aussi l'installer directement sur l'iPhone, depuis Safari.",
+    "Sur iPhone : installe Anyloc sur ton Mac ou ton PC, puis branche ton iPhone avec son câble. Avec la formule 1 an, pas besoin d'ordi : ouvre ton espace dans Safari, sur ton iPhone (iOS 27 ou plus récent).",
     "Sur Android : installe l'app Anyloc, puis choisis-la comme « application de localisation fictive » dans les options pour les développeurs.",
   ];
   const help =

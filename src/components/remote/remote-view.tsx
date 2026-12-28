@@ -572,11 +572,11 @@ function ActivateLocationDialog({
 const SETUP_COPY: Record<InstallTrack, { title: string; text: string; steps: string[] }> = {
   iphone: {
     title: "Installe Anyloc sur ton iPhone",
-    text: "Une seule fois, sans ordi ni câble. Ça prend 5 minutes.",
+    text: "Une seule fois, sans ordi ni câble.",
     steps: [
-      "Autorise le profil Anyloc",
-      "Réglages → Profil téléchargé → Installer",
-      "Reviens ici : ta position s'active",
+      "Enregistre ton iPhone",
+      "Installe l'app Anyloc",
+      "Suis l'app, puis choisis ta ville",
     ],
   },
   desktop: {

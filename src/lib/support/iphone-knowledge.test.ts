@@ -26,6 +26,16 @@ describe("Léa : l'iPhone selon la formule", () => {
     assert.match(section("### Formule 1 an"), /Préparer mon iPhone/);
   });
 
+  it("en formule 1 an, l'iPhone se prépare sans ordi et sans LocalDevVPN", () => {
+    const annual = section("### Formule 1 an");
+    assert.match(annual, /iOS 27/);
+    // iOS refuses to open the app until Developer Mode is on (seen on iOS 27.2).
+    assert.ok(annual.indexOf("Mode développeur") < annual.indexOf("« Commencer »"));
+    assert.match(annual, /LocalDevVPN n'est plus sur l'App Store/);
+    assert.doesNotMatch(knowledge, /LocalDevVPN (est )?allumée|installer LocalDevVPN/);
+    for (const item of FAQ) assert.doesNotMatch(item.a, /LocalDevVPN/, item.q);
+  });
+
   it("en mensuel, c'est l'ordi qui tient la position, avec les 3 conseils", () => {
     const monthly = section("### Mensuel, 6 mois ou à vie");
     assert.match(monthly, /pas d'app iPhone/);

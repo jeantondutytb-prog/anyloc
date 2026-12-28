@@ -112,7 +112,7 @@ export const CHECKOUT_COPY = {
     {
       q: "Ça passe sur iPhone et Android ?",
       a:
-        "Oui. Sur Android : 3 étapes sur le tel, aucun ordinateur requis. Sur iPhone, avec la formule 1 an : l'app s'installe sans ordi. Avec les autres formules, il faut un Mac ou un PC qui reste allumé avec Anyloc ouvert : c'est lui qui tient ta position. Pas d'ordi ? Prends la formule 1 an.",
+        "Oui. Sur Android : 3 étapes sur le tel, aucun ordinateur requis. Sur iPhone, avec la formule 1 an : l'app s'installe sans ordi (iOS 27 ou plus récent). Avec les autres formules, il faut un Mac ou un PC qui reste allumé avec Anyloc ouvert : c'est lui qui tient ta position. Pas d'ordi ? Prends la formule 1 an.",
     },
   ],
   reviewsTitle: "Ils l'ont fait",

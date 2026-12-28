@@ -42,7 +42,7 @@ export const LEGAL_PAGES: Record<string, LegalPageContent> = {
         title: "2. Description du service",
         paragraphs: [
           "Anyloc est un service numérique permettant de modifier la localisation GPS affichée par ton appareil sur les applications compatibles. L'accès au service nécessite la création d'un compte et, selon les fonctionnalités, un abonnement payant.",
-          "Prérequis matériel : sur iPhone, un ordinateur (Mac ou PC) est obligatoire une fois pour l'installation. Sur Android, aucun ordinateur n'est requis. Ce prérequis est indiqué sur chaque offre avant l'achat ; il t'appartient de le vérifier avant de payer.",
+          "Prérequis matériel : sur iPhone, un ordinateur (Mac ou PC) est obligatoire, sauf avec la formule 1 an sur un iPhone à jour (iOS 27 ou plus récent). Sur Android, aucun ordinateur n'est requis. Ce prérequis est indiqué sur chaque offre avant l'achat ; il t'appartient de le vérifier avant de payer.",
         ],
       },
       {

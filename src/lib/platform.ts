@@ -6,6 +6,8 @@ export type ClientDevice = {
   isIos: boolean;
   isAndroid: boolean;
   desktopOs: DesktopOs;
+  /** iOS version, null when unknown. */
+  iosVersion: number | null;
 };
 
 export const SERVER_CLIENT_DEVICE: ClientDevice = {
@@ -13,6 +15,7 @@ export const SERVER_CLIENT_DEVICE: ClientDevice = {
   isIos: false,
   isAndroid: false,
   desktopOs: "mac",
+  iosVersion: null,
 };
 
 let clientDeviceCache: ClientDevice | null = null;
@@ -29,6 +32,16 @@ export function detectUserPlatform(userAgent: string): UserPlatform {
   return "unknown";
 }
 
+/**
+ * Safari's own version, which follows iOS. "iPhone OS 18_6" can't be used: it
+ * no longer changes since iOS 26.
+ */
+export function detectIosVersion(userAgent: string): number | null {
+  if (detectUserPlatform(userAgent) !== "ios") return null;
+  const version = /Version\/(\d+)/.exec(userAgent)?.[1];
+  return version ? Number(version) : null;
+}
+
 export function detectClientDevice(): ClientDevice {
   if (typeof navigator === "undefined") {
     return SERVER_CLIENT_DEVICE;
@@ -40,7 +53,7 @@ export function detectClientDevice(): ClientDevice {
   const isAndroid = detectUserPlatform(ua) === "android";
   const desktopOs: DesktopOs = /win/i.test(ua) && !isPhone ? "win" : "mac";
 
-  return { isPhone, isIos, isAndroid, desktopOs };
+  return { isPhone, isIos, isAndroid, desktopOs, iosVersion: detectIosVersion(ua) };
 }
 
 /** Stable snapshot for useSyncExternalStore — must return the same object reference. */

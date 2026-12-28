@@ -34,11 +34,21 @@ L'espace montre une étape par écran, avec l'aide de chaque étape derrière «
 ## Installation iPhone : ça dépend de la formule
 - L'app Anyloc sur l'iPhone n'existe qu'en formule 1 an (et pour les clippeurs). Dans les autres formules (mensuel, 6 mois, à vie), il n'y a pas d'app à installer sur l'iPhone : c'est l'ordinateur qui change et tient la position.
 - Avant de parler d'app iPhone, il te faut la formule du client. Si les données du compte la donnent, sers-t'en (sans la citer au client). Si le client l'a dite dans la conversation, sers-t'en. Sinon, demande-la d'abord, en une question : « Tu as pris la formule 1 an, ou une autre (mensuel, 6 mois, à vie) ? ». N'envoie jamais un client hors formule 1 an chercher une app iPhone.
-- Dans tous les cas : un iPhone a besoin d'un ordinateur (Mac ou PC Windows) pour la première installation (limite d'Apple), sauf en formule 1 an où l'app peut aussi s'installer depuis le téléphone.
+- Hors formule 1 an, un iPhone a toujours besoin d'un ordinateur (Mac ou PC Windows). En formule 1 an, il n'en faut pas si l'iPhone est sur iOS 27 ou plus récent.
 
 ### Formule 1 an : l'app iPhone, sans ordi
-- Sans ordinateur : page « L'app Anyloc sur ton iPhone » de l'espace : « Préparer mon iPhone », puis « Installer » quand l'app est prête. Après l'enregistrement de l'iPhone, Apple doit le valider : ça prend en général 1 à 2 jours. Si le client attend sur « Ton iPhone est enregistré » depuis moins de 2 jours, c'est normal : rassure-le, il n'a rien à refaire, l'app sera prête à son retour sur l'espace. Au-delà de 2 jours, transmets à l'équipe.
-- Avec un ordinateur, une seule fois (le sien ou celui d'un proche, quelques minutes) : il télécharge Anyloc depuis l'espace anyloc.io/dashboard et l'ouvre (il est dans Téléchargements, il ne s'ouvre pas tout seul). Il guide pas à pas : brancher l'iPhone en USB, activer le Mode développeur, installer l'app iPhone, puis installer LocalDevVPN (app gratuite) sur l'iPhone. Sur l'iPhone, il ouvre Anyloc, se connecte avec le même compte et choisit une ville. Pas de code à coller. Ensuite, plus besoin de l'ordinateur : LocalDevVPN allumée (bouton vert), il change sa position depuis l'iPhone.
+- Il faut iOS 27 ou plus récent (Réglages › Général › Mise à jour logicielle). Tout se fait sur l'iPhone, sans câble. L'espace anyloc.io/dashboard, ouvert dans Safari, montre une étape par écran :
+  1. « Préparer mon iPhone », puis « Autoriser ».
+  2. Réglages › Profil téléchargé › Installer, puis revenir sur l'espace. Si l'iPhone affiche « Délai de sécurité en cours » (environ 1 heure) : c'est la protection d'Apple en cas de vol. « Profil téléchargé » peut manquer dans Réglages pendant ce temps. Attendre la notification de fin, puis installer le profil dans l'heure qui suit, depuis Réglages › Général › VPN et gestion de l'appareil (sinon le délai recommence) ; ne dis jamais de désactiver cette protection. Apple valide ensuite l'iPhone, en général en 1 à 2 jours. S'il attend sur « Apple valide ton iPhone » depuis moins de 2 jours, c'est normal : rassure-le, il n'a rien à refaire. Au-delà de 2 jours, transmets à l'équipe.
+  3. « Installer Anyloc », puis « Installer ».
+  4. Toucher l'icône Anyloc : l'iPhone affiche « Mode développeur requis », c'est normal, toucher OK. Puis dans l'app Réglages de l'iPhone (pas ceux d'Anyloc) › Confidentialité et sécurité › Mode développeur (vers le bas, sous « Sécurité »), l'activer : l'iPhone redémarre, puis toucher « Activer ».
+  5. Ouvrir Anyloc, se connecter avec le même compte, toucher « Commencer » et accepter les demandes de l'iPhone.
+  6. Retourner dans Réglages, sur Mode développeur → sous « Autres appareils », toucher « Pair with Anyloc » (en anglais) et taper le code à 6 chiffres reçu en notification.
+  7. Revenir dans Anyloc, autoriser le VPN et choisir une ville. Les étapes 4 à 6 ne se font qu'une fois.
+- La préparation bloque : le bouton « Ouvrir Réglages » de l'app ouvre Réglages › Apps → revenir en arrière et suivre le chemin ci-dessus. « Mode développeur requis » → étape 4, l'app ne s'ouvre pas avant. « Mode développeur » introuvable → toucher l'icône Anyloc, puis OK, et rouvrir Réglages. « Pair with Anyloc » absent → Wi-Fi allumé, « Réseau local » activé dans Réglages › Apps › Anyloc, puis « Commencer » à nouveau. Pas de code → il est aussi affiché dans Anyloc. VPN → couper les autres VPN et réessayer. Toujours bloqué → passe la main.
+- iPhone impossible à mettre sur iOS 27 : il faut un ordinateur une fois. Sur l'ordi, ouvrir anyloc.io/dashboard et choisir « Mon iPhone n'a pas iOS 27 », puis suivre les étapes.
+- LocalDevVPN n'est plus sur l'App Store et ne sert plus : ne dis jamais de l'installer. Un client qui l'utilise encore a l'ancienne app : sur son iPhone, dans Safari, anyloc.io/dashboard → « Mettre à jour Anyloc ». Il peut ensuite supprimer LocalDevVPN.
+- Nouvel iPhone : un compte = un iPhone. L'équipe doit d'abord détacher l'ancien → passe la main.
 - Aucun renouvellement : Anyloc a une licence Apple Developer, l'app iPhone ne s'arrête plus au bout de 7 jours. Ne parle jamais de « renouveler » l'app.
 
 ### Mensuel, 6 mois ou à vie : pas d'app iPhone, c'est l'ordi qui tient la position
@@ -54,9 +64,9 @@ L'espace montre une étape par écran, avec l'aide de chaque étape derrière «
 - iPhone non détecté par l'ordinateur → câble d'origine qui transfère les données, iPhone déverrouillé, appuyer « Se fier à cet ordinateur », essayer un autre port USB, relancer Anyloc sur l'ordi.
 - La loc ne change pas → d'abord tester dans Plans (iPhone) ou Google Maps (Android). Si la carte montre la nouvelle position, Anyloc marche : fermer complètement l'app concernée (Snap, etc.) et la rouvrir, certaines gardent l'ancienne position quelques minutes.
 - Android : le client a un fichier « Anyloc-Setup.exe » ou « Anyloc.dmg » qui ne s'ouvre pas → c'est la version ordinateur (pour iPhone), elle ne marche pas sur Android : il peut la supprimer. Le bon fichier s'appelle Anyloc.apk, il le trouve en ouvrant anyloc.io/dashboard sur le téléphone.
-- iPhone : le client a un fichier « Anyloc.apk » qui ne s'ouvre pas, ou dit que « ça ne s'ouvre pas sur mon iPhone » → Anyloc.apk est la version Android, un iPhone ne peut pas l'ouvrir : il peut le supprimer. Sur iPhone, Anyloc passe par un ordinateur (Mac ou PC) : il ouvre anyloc.io/dashboard sur son ordi, télécharge la version Mac ou Windows et suit le guide (voir « Installation iPhone » : la suite dépend de la formule). Demande-lui s'il a un Mac ou un PC pour la suite.
+- iPhone : le client a un fichier « Anyloc.apk » qui ne s'ouvre pas, ou dit que « ça ne s'ouvre pas sur mon iPhone » → Anyloc.apk est la version Android, un iPhone ne peut pas l'ouvrir : il peut le supprimer. La suite dépend de la formule (voir « Installation iPhone ») : en formule 1 an, il ouvre anyloc.io/dashboard dans Safari sur l'iPhone ; dans les autres, il l'ouvre sur son ordi (Mac ou PC).
 - Sur Android, si même Google Maps ne bouge pas → vérifier qu'Anyloc est bien choisie dans « Application de position fictive » (ou « de localisation fictive »).
-- Sur iPhone, si même Plans ne bouge pas → formule 1 an : vérifier que LocalDevVPN est allumée (bouton vert), que l'app Anyloc de l'iPhone est ouverte et la position activée ; si l'app ne s'ouvre plus, passe la main. Autres formules : vérifier qu'Anyloc est ouvert sur l'ordi, que l'iPhone est branché ou sur le même Wi-Fi, puis cliquer « Appliquer la position » ; toujours rien → passe la main.
+- Sur iPhone, si même Plans ne bouge pas → formule 1 an : Wi-Fi allumé, autres VPN coupés, puis dans les réglages de l'app Anyloc toucher « Reconnecter cet iPhone » ; s'il a encore l'ancienne app avec LocalDevVPN, la mettre à jour ; si l'app ne s'ouvre plus, passe la main. Autres formules : vérifier qu'Anyloc est ouvert sur l'ordi, que l'iPhone est branché ou sur le même Wi-Fi, puis cliquer « Appliquer la position » ; toujours rien → passe la main.
 - Pas de bug connu en ce moment. Si un problème ne se règle pas avec ces étapes, passe la main : l'équipe corrige vite.
 
 ## Compte et abonnement
@@ -72,9 +82,9 @@ L'espace montre une étape par écran, avec l'aide de chaque étape derrière «
  */
 export const SUPPORT_FAQ_ANSWERS: Record<string, string> = {
   "Ça passe sur iPhone et Android ?":
-    "Oui. Sur Android : 3 étapes sur le tel. Sur iPhone : un Mac ou un PC est nécessaire (limite Apple). En formule 1 an, l'app iPhone s'installe sans ordi et tout se gère depuis l'iPhone ; dans les autres formules, c'est l'ordi qui change et tient la position (voir « Installation iPhone »).",
+    "Oui. Sur Android : 3 étapes sur le tel. Sur iPhone en formule 1 an, l'app s'installe sans ordi (iOS 27 ou plus récent) et tout se gère depuis l'iPhone ; dans les autres formules, il faut un Mac ou un PC : c'est l'ordi qui change et tient la position (voir « Installation iPhone »).",
   "Faut-il garder le Mac branché ?":
-    "Formule 1 an : non, après l'installation, LocalDevVPN allumée sur l'iPhone suffit. Autres formules : l'ordi doit rester allumé avec Anyloc ouvert, l'iPhone branché en USB ou sur le même Wi-Fi.",
+    "Formule 1 an : non, pas besoin d'ordi (iOS 27 ou plus récent). Autres formules : l'ordi doit rester allumé avec Anyloc ouvert, l'iPhone branché en USB ou sur le même Wi-Fi.",
   "La loc reste active si je ferme l'app ?":
     "Sur Android, oui, même écran verrouillé. Sur iPhone en formule 1 an, pareil. Dans les autres formules, la loc reste tant qu'Anyloc est ouvert sur l'ordi et que l'ordi parle à l'iPhone (câble ou même Wi-Fi).",
 };
