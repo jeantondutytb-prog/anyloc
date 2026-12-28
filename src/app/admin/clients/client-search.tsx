@@ -37,7 +37,7 @@ export function ClientSearch({ latest }: { latest: FoundClient[] }) {
 
   return (
     <>
-      <form onSubmit={search} role="search" className="relative mt-5">
+      <form onSubmit={search} role="search" className="relative mt-4 md:max-w-xl">
         <Search className="pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-[#6f5a64]" aria-hidden />
         <input
           type="search"
@@ -74,7 +74,7 @@ export function ClientSearch({ latest }: { latest: FoundClient[] }) {
 
 function People({ clients }: { clients: FoundClient[] }) {
   return (
-    <ul className={list}>
+    <ul className={`${list} xl:grid xl:grid-cols-2 xl:gap-x-10`}>
       {clients.map((c) => (
         <li key={c.id}>
           <Link href={`/admin/client/${c.id}`} prefetch={false} className="flex items-center gap-3 py-3.5">

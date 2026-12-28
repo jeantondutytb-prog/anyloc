@@ -3,7 +3,7 @@
 
 import type { PeriodKey } from "./periods";
 
-export type Part = "money" | "profit" | "site" | "details" | "tiktok";
+export type Part = "money" | "profit" | "site" | "details" | "tiktok" | "visits";
 export type Entry = { data: unknown; error: string | null; loading: boolean };
 
 /** Figures younger than this are not asked for again. */
@@ -11,7 +11,7 @@ const FRESH = 60_000;
 const NOTHING: Entry = { data: null, error: null, loading: true };
 
 /** The period each page opens on. */
-export const OPENS_ON = { money: "7d", site: "7d", details: "7d", tiktok: "30d", profit: "30d" } as const satisfies Record<Part, PeriodKey>;
+export const OPENS_ON = { money: "today", visits: "today", site: "7d", details: "7d", tiktok: "30d", profit: "30d" } as const satisfies Record<Part, PeriodKey>;
 
 type Fetch = (part: Part, period: PeriodKey) => Promise<unknown>;
 

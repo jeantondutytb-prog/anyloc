@@ -1,7 +1,7 @@
 import { stripe } from "@/lib/stripe";
 import { listExpenses } from "./expense-store";
 import { stripeCosts } from "./expenses";
-import { byDay, byTwoHours, countBy, endDates, ended, leaving, monthlyRevenue, payers, payments, revenue, startDates, started } from "./money";
+import { byDay, byTwoHours, countBy, endDates, ended, leaving, monthlyRevenue, payers, payments, revenue, startDates, started, upcoming } from "./money";
 import { onboardingQuery, onboardingRange, parseOnboarding } from "./onboarding";
 import { daysOf, isOneDay, periodRange, previousRange, type PeriodKey, type Range } from "./periods";
 import { hogql, inTurn } from "./posthog";
@@ -29,6 +29,8 @@ export async function loadMoney(period: PeriodKey, now: Date) {
     canceledSubscriptions(now),
   ]);
 
+  const at = Math.floor(now.getTime() / 1000);
+
   const figures = (r: Range) => ({
     revenue: revenue(charges, r),
     payments: payments(charges, r),
@@ -48,9 +50,10 @@ export async function loadMoney(period: PeriodKey, now: Date) {
     late: late.length,
     // Late payments count, as in Stripe: the bank is still being asked.
     perMonth: monthlyRevenue([...active, ...late]),
+    renewals: { week: upcoming(active, at, 7), month: upcoming(active, at, 30) },
     latest: charges
       .filter((c) => c.status === "succeeded" && c.created >= range.start)
-      .slice(0, 6)
+      .slice(0, 7)
       .map((c) => ({
         id: c.id,
         amount: (c.amount - c.amount_refunded) / 100,
@@ -99,6 +102,15 @@ export async function loadSite(period: PeriodKey, now: Date) {
   };
 }
 
+/** The steps from visit to purchase alone: the home page asks for them on each period. */
+export async function loadVisits(period: PeriodKey, now: Date) {
+  const [rows, beforeRows] = await inTurn([
+    () => hogql(q.funnelQuery(periodRange(period, now)), "tunnel"),
+    () => hogql(q.funnelQuery(previousRange(period, now)), "tunnel avant"),
+  ] as const);
+  return { now: parseFunnel(rows), before: parseFunnel(beforeRows) };
+}
+
 export async function loadDetails(period: PeriodKey, now: Date) {
   const range = periodRange(period, now);
   const path = onboardingRange(range);
@@ -124,4 +136,5 @@ export async function loadTikTok(period: PeriodKey, now: Date) {
 export type Money = Awaited<ReturnType<typeof loadMoney>>;
 export type Profit = Awaited<ReturnType<typeof loadProfit>>;
 export type Site = Awaited<ReturnType<typeof loadSite>>;
+export type Visits = Awaited<ReturnType<typeof loadVisits>>;
 export type Details = Awaited<ReturnType<typeof loadDetails>>;

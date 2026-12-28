@@ -39,10 +39,10 @@ export default async function AdminLayout({
       {/* The site behind has its own background: it would show when scrolling past the end. */}
       <style>{"html,body{background:#f6c9d8}@keyframes admin-in{from{opacity:0;transform:translateY(6px)}}"}</style>
       <Backdrop />
-      <div className="mx-auto max-w-[1320px] md:flex">
+      <div className="mx-auto max-w-[1920px] md:flex">
         <Header />
-        <div className="min-w-0 flex-1 p-2 pt-[max(8px,env(safe-area-inset-top))] md:py-6 md:pl-0 md:pr-6">
-          <div className="min-h-[calc(100dvh-16px)] rounded-[22px] border border-white/70 bg-[#fff8fa]/90 pb-28 md:backdrop-blur-2xl md:min-h-[calc(100dvh-48px)] md:rounded-2xl md:pb-12">{children}</div>
+        <div className="min-w-0 flex-1 p-2 pt-[max(8px,env(safe-area-inset-top))] md:py-3 md:pl-0 md:pr-3">
+          <div className="min-h-[calc(100dvh-16px)] rounded-[22px] border border-white/70 bg-[#fff8fa]/90 pb-28 md:backdrop-blur-2xl md:min-h-[calc(100dvh-24px)] md:rounded-2xl md:pb-6">{children}</div>
         </div>
       </div>
     </div>
