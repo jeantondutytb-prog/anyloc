@@ -73,7 +73,12 @@ import {
   type QuizOption,
   type QuizQuestion,
 } from "@/lib/onboarding-quiz";
-import { getPricingGrid, readPricingVariantCookie } from "@/lib/pricing-experiment";
+import { registerPostHogProperties } from "@/lib/posthog/browser";
+import {
+  getPricingGrid,
+  isPricingExperimentEnabled,
+  readPricingVariantCookie,
+} from "@/lib/pricing-experiment";
 import { cn } from "@/lib/utils";
 import type { VisitorLocation } from "@/lib/visitor-location";
 import type { PaywallBlackFriday } from "@/lib/black-friday";
@@ -718,7 +723,14 @@ export function OnboardingQuizView({
   function unlock() {
     if (leaving) return;
     // The plan of the visitor's own price grid (see lib/pricing-experiment).
-    const grid = getPricingGrid(readPricingVariantCookie());
+    const pricingVariant = readPricingVariantCookie();
+    const grid = getPricingGrid(pricingVariant);
+    // The sheet is where quiz visitors first see the prices: most leave here,
+    // before /checkout, and must count in the price test too.
+    if (isPricingExperimentEnabled() && !plansSheet) {
+      registerPostHogProperties({ pricing_variant: pricingVariant });
+      track("pricing_experiment_exposed", { pricing_variant: pricingVariant, source: "quiz_sheet" });
+    }
     const recommendation = getQuizRecommendation(answers, grid);
     const mainApp = getMainQuizApp(answers, otherApp);
     storeQuizResult({

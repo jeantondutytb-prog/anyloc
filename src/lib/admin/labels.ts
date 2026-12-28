@@ -15,6 +15,7 @@ const PLANS: Record<string, string> = {
   monthly: "Mensuel",
   "6months": "6 mois",
   annual: "Annuel",
+  quarter_v4: "3 mois",
   weekly: "Hebdomadaire",
   admin: "Admin",
   clipper: "Clipper",

@@ -46,6 +46,9 @@ const PLAN_MONTHS: Record<string, number> = {
   year_v2: 12,
   monthly_v3: 1,
   annual_v3: 12,
+  monthly_v4: 1,
+  quarter_v4: 3,
+  annual_v4: 12,
 };
 
 /** Months covered by one payment of a plan (1 for an unknown id). */

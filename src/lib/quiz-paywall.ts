@@ -14,12 +14,13 @@ function getMonthlyCost(plan: PricedPlan) {
 }
 
 /**
- * What one month costs on this plan, exact and rounded to the cent (no charm
- * rounding): 9,90 € -> "9,90", 34,90 € / 6 -> "5,82", 49 € / 12 -> "4,08".
+ * What one month costs on this plan, rounded up to the next 10 cents so it
+ * reads clean and is never below the real cost: 9,90 € -> "9,90",
+ * 34,90 € / 6 -> "5,90", 19,80 € / 3 -> "6,60", 49 € / 12 -> "4,10".
  */
 export function getPerMonthPrice(plan: PricedPlan) {
   const cents = Math.round(getMonthlyCost(plan) * 100);
-  return (cents / 100).toFixed(2).replace(".", ",");
+  return ((Math.ceil(cents / 10) * 10) / 100).toFixed(2).replace(".", ",");
 }
 
 /**

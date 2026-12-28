@@ -50,7 +50,7 @@ describe("site : l'app iPhone seulement en formule 1 an", () => {
     }
   });
 
-  it("la FAQ dit qu'en mensuel, 6 mois ou à vie c'est l'ordi qui tient la position", () => {
+  it("la FAQ dit qu'avec les autres formules c'est l'ordi qui tient la position", () => {
     for (const question of [
       "Ça passe sur iPhone et Android ?",
       "Faut-il garder le Mac branché ?",
@@ -58,7 +58,7 @@ describe("site : l'app iPhone seulement en formule 1 an", () => {
     ]) {
       const answer = faq(question);
       assert.match(answer, /formule 1 an/, question);
-      assert.match(answer, /En mensuel, 6 mois ou à vie/, question);
+      assert.match(answer, /Avec les autres formules/, question);
       assert.match(answer, /ordi/, question);
     }
     assert.match(faq("Faut-il garder le Mac branché ?"), /même Wi-Fi, avec Anyloc ouvert et l'ordi éveillé/);
@@ -98,6 +98,9 @@ describe("site : l'app iPhone seulement en formule 1 an", () => {
       monthly_v3: "9,90€",
       annual_v3: "49,00€",
       lifetime: "89€",
+      monthly_v4: "9,90€",
+      quarter_v4: "19,80€",
+      annual_v4: "49,00€",
     });
   });
 });

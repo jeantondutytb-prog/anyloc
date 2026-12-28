@@ -66,6 +66,8 @@ export const ANNUAL_EXIT_OFFERS: Record<string, { offerPrice: string; fullPrice:
   annual: { offerPrice: "29 €", fullPrice: formatPlanPrice(PLANS.find((plan) => plan.id === "annual")?.price ?? "") },
   // Same Stripe price as the v1 annual (lifetime test grid).
   annual_v3: { offerPrice: "29 €", fullPrice: formatPlanPrice(PLANS.find((plan) => plan.id === "annual_v3")?.price ?? "") },
+  // And in the quarter test grid.
+  annual_v4: { offerPrice: "29 €", fullPrice: formatPlanPrice(PLANS.find((plan) => plan.id === "annual_v4")?.price ?? "") },
 };
 
 /**
