@@ -8,6 +8,13 @@ import {
   PRICING_VARIANT_MAX_AGE,
 } from "@/lib/pricing-experiment";
 import {
+  isOfferExperimentEnabled,
+  OFFER_VARIANT_COOKIE,
+  OFFER_VARIANT_MAX_AGE,
+  parseOfferVariant,
+  pickOfferVariant,
+} from "@/lib/offer-experiment";
+import {
   isPriceDisplayExperimentEnabled,
   parsePriceDisplayVariant,
   pickPriceDisplayVariant,
@@ -42,6 +49,15 @@ export async function proxy(request: NextRequest) {
   if (newPriceDisplayVariant) {
     request.cookies.set(PRICE_DISPLAY_COOKIE, newPriceDisplayVariant);
   }
+  // And for the end of the quiz (three plans or one).
+  const newOfferVariant =
+    isOfferExperimentEnabled() &&
+    !parseOfferVariant(request.cookies.get(OFFER_VARIANT_COOKIE)?.value)
+      ? pickOfferVariant()
+      : null;
+  if (newOfferVariant) {
+    request.cookies.set(OFFER_VARIANT_COOKIE, newOfferVariant);
+  }
 
   const response =
     process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
@@ -60,6 +76,14 @@ export async function proxy(request: NextRequest) {
     response.cookies.set(PRICE_DISPLAY_COOKIE, newPriceDisplayVariant, {
       path: "/",
       maxAge: PRICE_DISPLAY_MAX_AGE,
+      sameSite: "lax",
+    });
+  }
+
+  if (newOfferVariant) {
+    response.cookies.set(OFFER_VARIANT_COOKIE, newOfferVariant, {
+      path: "/",
+      maxAge: OFFER_VARIANT_MAX_AGE,
       sameSite: "lax",
     });
   }

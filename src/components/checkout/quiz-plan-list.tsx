@@ -20,6 +20,7 @@ export function QuizPlanCta({
   plan,
   worry,
   firstPayment,
+  label,
   onContinue,
 }: {
   plan: Plan;
@@ -27,6 +28,8 @@ export function QuizPlanCta({
   worry?: string;
   /** Discounted 1st payment ("7,92 €"), e.g. during Black Friday. */
   firstPayment?: string;
+  /** Button text, when it is not « Continuer avec … ». */
+  label?: string;
   onContinue: () => void;
 }) {
   // A 1-month plan's value card already is the 48 h guarantee: don't say it twice.
@@ -45,7 +48,7 @@ export function QuizPlanCta({
         onClick={onContinue}
         className="btn-gradient flex h-12 w-full items-center justify-center rounded-full text-[15px] font-bold text-white transition hover:opacity-90"
       >
-        Continuer avec {plan.name}
+        {label ?? `Continuer avec ${plan.name}`}
       </button>
       <p className="mt-2 text-center text-xs text-zinc-500">{getPayTodayLine(plan, firstPayment)}</p>
       <p className="mt-1 flex items-center justify-center gap-1 text-[11px] text-zinc-400">

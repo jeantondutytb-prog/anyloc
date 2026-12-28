@@ -1,8 +1,10 @@
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { OnboardingQuizView } from "@/components/onboarding/onboarding-quiz-view";
 import type { PaywallBlackFriday } from "@/lib/black-friday";
 import { getPaywallBlackFridayForUser } from "@/lib/black-friday-server";
 import { DEFAULT_PLAN_ID, isValidPlanId } from "@/lib/constants";
+import { getEffectiveOfferVariant, OFFER_VARIANT_COOKIE } from "@/lib/offer-experiment";
 import { getQuizSignupUrl } from "@/lib/onboarding-experiment";
 import { getSubscriptionAccessForUser } from "@/lib/subscription";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
@@ -42,5 +44,12 @@ export default async function OnboardingQuizPage({
 
   // The teleport pin starts where the visitor is (city from their IP).
   const visitorLocation = await getVisitorLocation();
-  return <OnboardingQuizView visitorLocation={visitorLocation} blackFriday={blackFriday} />;
+  const offerVariant = getEffectiveOfferVariant((await cookies()).get(OFFER_VARIANT_COOKIE)?.value);
+  return (
+    <OnboardingQuizView
+      visitorLocation={visitorLocation}
+      blackFriday={blackFriday}
+      offerVariant={offerVariant}
+    />
+  );
 }

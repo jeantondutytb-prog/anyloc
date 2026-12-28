@@ -48,6 +48,7 @@ import { QuizPlansSheet } from "@/components/onboarding/quiz-plans-sheet";
 import { Logo } from "@/components/ui/logo";
 import { track } from "@/lib/analytics/track";
 import { getGridEntryPlanId, getGridPlans, getPlanGrid } from "@/lib/constants";
+import { isOfferExperimentEnabled, type OfferVariant } from "@/lib/offer-experiment";
 import {
   atCity,
   ONBOARDING_DESTINATION_KEY,
@@ -601,6 +602,7 @@ function ReadyScreen({
 export function OnboardingQuizView({
   visitorLocation,
   checkoutPreview = false,
+  offerVariant = "plans",
   blackFriday = null,
 }: {
   visitorLocation: VisitorLocation | null;
@@ -608,6 +610,8 @@ export function OnboardingQuizView({
   blackFriday?: PaywallBlackFriday | null;
   /** Local preview without an account: the checkout opens in its dev preview mode. */
   checkoutPreview?: boolean;
+  /** Three plans, or only the recommended one first (see lib/offer-experiment). */
+  offerVariant?: OfferVariant;
 }) {
   const router = useRouter();
   const [screen, setScreen] = useState<Screen>({ name: "loading" });
@@ -730,6 +734,11 @@ export function OnboardingQuizView({
     if (isPricingExperimentEnabled() && !plansSheet) {
       registerPostHogProperties({ pricing_variant: pricingVariant });
       track("pricing_experiment_exposed", { pricing_variant: pricingVariant, source: "quiz_sheet" });
+    }
+    // Same for the test of this very screen.
+    if (isOfferExperimentEnabled() && !plansSheet) {
+      registerPostHogProperties({ offer_variant: offerVariant });
+      track("offer_experiment_exposed", { offer_variant: offerVariant });
     }
     const recommendation = getQuizRecommendation(answers, grid);
     const mainApp = getMainQuizApp(answers, otherApp);
@@ -910,6 +919,7 @@ export function OnboardingQuizView({
           recommendationReason={plansSheet.reason}
           worry={plansSheet.worry}
           blackFridayPrices={blackFriday?.prices}
+          singleOffer={offerVariant === "single"}
           onSelectPlan={selectSheetPlan}
           onContinue={continueToOrder}
           onClose={() => setPlansSheet({ ...plansSheet, open: false })}
