@@ -8,36 +8,76 @@
 
 /* Begin PBXBuildFile section */
 		019B27DCF7DD8A85B5DC418B /* OnDeviceLocationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F9D1B701173CFAE257511FF /* OnDeviceLocationService.swift */; };
+		079B86137424C5B9F76022E3 /* LaunchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6596D3E397CABCC9FD51D225 /* LaunchView.swift */; };
 		12656B2BB942AF659CF29CED /* RoutePanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E845F92F91B91E29E8E5AD17 /* RoutePanel.swift */; };
 		1713D15BAE1107AA75DB2F08 /* SubscriptionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F28FEC6EC8C8F1B6FF07A00E /* SubscriptionService.swift */; };
 		1A4A1A01983B46371799B42B /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8461A9F65866A329254C9446 /* Theme.swift */; };
+		1AEC477A9775D01F56FECB03 /* LoopbackTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 813382C4E2EB3EB388738F1C /* LoopbackTests.swift */; };
 		1C0714F378382D8379766405 /* LocationAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFC20EDE5853BB8E68B9D20E /* LocationAPI.swift */; };
 		21487D0B8A1E885F3616133F /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D02DE99BB015A0A818066AA /* SettingsView.swift */; };
+		23A8F3E2A89730B554C5BBCB /* CityMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36CE362AAC467DADE8D77148 /* CityMap.swift */; };
+		3D3C4D4E0C5595E3554444AF /* PacketTunnelProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 687676423462DD24A31ECB38 /* PacketTunnelProvider.swift */; };
+		46863A82C5F079F231350956 /* AccountService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4210751364DD9927D330A58 /* AccountService.swift */; };
 		4A323DB1F3D91F1DEB64CB9F /* Spots.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26079CE314542ED66C07C1B8 /* Spots.swift */; };
 		5444F7A98925EAEB78526018 /* SubscriptionModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49C09F6CE9C14B8F309D4E68 /* SubscriptionModels.swift */; };
 		59EF164F980141B849123668 /* SavedModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F6704E4E43632785C1A5F34 /* SavedModels.swift */; };
 		5A681B81212BC8DB20F3BB25 /* AuthService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 228EED6CEDDB6F70DDC0D1CA /* AuthService.swift */; };
-		6608D882E2DF31187118E384 /* SavedSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6F81B3BD94B6B334D8B3128 /* SavedSheet.swift */; };
+		79BC63C5A4B1CBC91BBD3462 /* Loopback.swift in Sources */ = {isa = PBXBuildFile; fileRef = 969C3E8D16992594FAD3E5B2 /* Loopback.swift */; };
 		82C2FBF1A4565749BFC55B46 /* IDevice.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = EE02B48DA61E22DDB85708FE /* IDevice.xcframework */; };
+		83741B3A5091C8341632FD1C /* PlaceViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 878FD44A28835E109CC4B38C /* PlaceViews.swift */; };
 		84E7E8669F64DE5C49D5217A /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68EDBF284E1E3A8E44C9DDF7 /* MainTabView.swift */; };
+		8FE52D54FED7B5A3036FFC1C /* MapLibre in Frameworks */ = {isa = PBXBuildFile; productRef = AC25D3BE91591A795C395A7A /* MapLibre */; };
 		9955F27D99BD04DCEF1598BA /* AnylocApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CD54BEF9C6AFE0282EC9304 /* AnylocApp.swift */; };
 		9AC4D649A64527E585CB8C64 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 792FF94A6595BED9D0CEF713 /* Assets.xcassets */; };
+		9AF2670FA47851F821FE2E1B /* Loopback.swift in Sources */ = {isa = PBXBuildFile; fileRef = 969C3E8D16992594FAD3E5B2 /* Loopback.swift */; };
+		9C276A62FFA7B5E31DCC9AB5 /* LocalTunnel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D443555ACB253BED18459ECC /* LocalTunnel.swift */; };
 		A8E9B68771E1A17D10B87FFD /* PairingService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36837D2CEAFEF3E416D87921 /* PairingService.swift */; };
+		AFB4A65DC6F285868AAC2760 /* OnDevicePairing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C41843E694C91E749033044 /* OnDevicePairing.swift */; };
+		C1FF12572EE61CF89D74DC2D /* AnylocTunnel.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = CF6CA6AFDF052F8969E6BE96 /* AnylocTunnel.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		C7B0ED5D7FE64F0D0C1A779D /* CityStyle.json in Resources */ = {isa = PBXBuildFile; fileRef = A641D5747D8646A1225ECF16 /* CityStyle.json */; };
 		C7FABBF3D04B1ECEF288F7D6 /* MapHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DA17A390E2A5A062A28BD2C /* MapHomeView.swift */; };
 		CA375C1BC5C61B29CA3EE1A7 /* RouteEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF3B1206BA4C1076D0962AD4 /* RouteEngine.swift */; };
 		CBB78CFBDC5BC9F210BF7855 /* HomeComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F4298EC273B3763B172CE59 /* HomeComponents.swift */; };
 		E23233C1FF33AA1DE83054E7 /* SubscriptionExpiredView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 365E5A6D651D16F05F577CFD /* SubscriptionExpiredView.swift */; };
 		EB52FA75D5EC780D57D74EDF /* AppErrorReporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BDE6FFAB6B97A3CF28BA63E /* AppErrorReporter.swift */; };
+		EC50A1305A983AE69CFA23FF /* Loopback.swift in Sources */ = {isa = PBXBuildFile; fileRef = 969C3E8D16992594FAD3E5B2 /* Loopback.swift */; };
+		F19FEB74C2511B6BF5B9483D /* PhoneSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEF9CE4B86ED5CBE6F5EB46F /* PhoneSetupView.swift */; };
 		FB53196D1FD8C12D97F6C1B1 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4146D4F32E55E6241EFCD269 /* LoginView.swift */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		99CB6C7F36EDD07903F7C81B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 841FA9CD07498ECB1D0933FC /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 920EC1DC23E2833304D02A40;
+			remoteInfo = AnylocTunnel;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		8B31635033BC8FACC377E6E4 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				C1FF12572EE61CF89D74DC2D /* AnylocTunnel.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		117C01A23159EE713FA4CA9C /* AnylocTunnel.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = AnylocTunnel.entitlements; sourceTree = "<group>"; };
 		228EED6CEDDB6F70DDC0D1CA /* AuthService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthService.swift; sourceTree = "<group>"; };
 		24F52AC859702015796FEBA8 /* Anyloc.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Anyloc.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		26079CE314542ED66C07C1B8 /* Spots.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Spots.swift; sourceTree = "<group>"; };
 		2F6704E4E43632785C1A5F34 /* SavedModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedModels.swift; sourceTree = "<group>"; };
 		365E5A6D651D16F05F577CFD /* SubscriptionExpiredView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscriptionExpiredView.swift; sourceTree = "<group>"; };
 		36837D2CEAFEF3E416D87921 /* PairingService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PairingService.swift; sourceTree = "<group>"; };
+		36CE362AAC467DADE8D77148 /* CityMap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CityMap.swift; sourceTree = "<group>"; };
 		3F4298EC273B3763B172CE59 /* HomeComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeComponents.swift; sourceTree = "<group>"; };
 		4146D4F32E55E6241EFCD269 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
 		47122D6E07120D2D13CDEF9C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -46,17 +86,29 @@
 		4CD54BEF9C6AFE0282EC9304 /* AnylocApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnylocApp.swift; sourceTree = "<group>"; };
 		4D02DE99BB015A0A818066AA /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		4F9D1B701173CFAE257511FF /* OnDeviceLocationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnDeviceLocationService.swift; sourceTree = "<group>"; };
+		5849D8AA170CA426F6BF3AA4 /* AnylocTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = AnylocTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		5DA17A390E2A5A062A28BD2C /* MapHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapHomeView.swift; sourceTree = "<group>"; };
+		6596D3E397CABCC9FD51D225 /* LaunchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchView.swift; sourceTree = "<group>"; };
+		687676423462DD24A31ECB38 /* PacketTunnelProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PacketTunnelProvider.swift; sourceTree = "<group>"; };
 		68EDBF284E1E3A8E44C9DDF7 /* MainTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabView.swift; sourceTree = "<group>"; };
 		7598C2810AD188339EA97811 /* Anyloc.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Anyloc.entitlements; sourceTree = "<group>"; };
 		792FF94A6595BED9D0CEF713 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		7C41843E694C91E749033044 /* OnDevicePairing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnDevicePairing.swift; sourceTree = "<group>"; };
+		813382C4E2EB3EB388738F1C /* LoopbackTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoopbackTests.swift; sourceTree = "<group>"; };
 		8461A9F65866A329254C9446 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		878FD44A28835E109CC4B38C /* PlaceViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceViews.swift; sourceTree = "<group>"; };
+		969C3E8D16992594FAD3E5B2 /* Loopback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Loopback.swift; sourceTree = "<group>"; };
+		A641D5747D8646A1225ECF16 /* CityStyle.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = CityStyle.json; sourceTree = "<group>"; };
+		CF6CA6AFDF052F8969E6BE96 /* AnylocTunnel.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = AnylocTunnel.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		CFC20EDE5853BB8E68B9D20E /* LocationAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationAPI.swift; sourceTree = "<group>"; };
+		D4210751364DD9927D330A58 /* AccountService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountService.swift; sourceTree = "<group>"; };
+		D443555ACB253BED18459ECC /* LocalTunnel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalTunnel.swift; sourceTree = "<group>"; };
+		DEF9CE4B86ED5CBE6F5EB46F /* PhoneSetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneSetupView.swift; sourceTree = "<group>"; };
 		DF3B1206BA4C1076D0962AD4 /* RouteEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouteEngine.swift; sourceTree = "<group>"; };
-		E6F81B3BD94B6B334D8B3128 /* SavedSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedSheet.swift; sourceTree = "<group>"; };
 		E845F92F91B91E29E8E5AD17 /* RoutePanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutePanel.swift; sourceTree = "<group>"; };
 		EE02B48DA61E22DDB85708FE /* IDevice.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = IDevice.xcframework; path = Vendor/IDevice.xcframework; sourceTree = "<group>"; };
 		F28FEC6EC8C8F1B6FF07A00E /* SubscriptionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscriptionService.swift; sourceTree = "<group>"; };
+		FF047009E06270095E26FB2D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -64,6 +116,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				8FE52D54FED7B5A3036FFC1C /* MapLibre in Frameworks */,
 				82C2FBF1A4565749BFC55B46 /* IDevice.xcframework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -75,6 +128,9 @@
 			isa = PBXGroup;
 			children = (
 				785CEED69DE9D496F870A925 /* Anyloc */,
+				D13014F10D7A096801F58541 /* AnylocTests */,
+				E6052F15CA17F07876326D76 /* AnylocTunnel */,
+				AB22BA2847E3AA296B0991C2 /* Shared */,
 				4D3D5A3F9F5E3581C3D19DA1 /* Frameworks */,
 				AD156425435B8D9D422CAFE1 /* Products */,
 			);
@@ -91,23 +147,30 @@
 		785CEED69DE9D496F870A925 /* Anyloc */ = {
 			isa = PBXGroup;
 			children = (
+				D4210751364DD9927D330A58 /* AccountService.swift */,
 				7598C2810AD188339EA97811 /* Anyloc.entitlements */,
 				4CD54BEF9C6AFE0282EC9304 /* AnylocApp.swift */,
 				4BDE6FFAB6B97A3CF28BA63E /* AppErrorReporter.swift */,
 				792FF94A6595BED9D0CEF713 /* Assets.xcassets */,
 				228EED6CEDDB6F70DDC0D1CA /* AuthService.swift */,
+				36CE362AAC467DADE8D77148 /* CityMap.swift */,
+				A641D5747D8646A1225ECF16 /* CityStyle.json */,
 				3F4298EC273B3763B172CE59 /* HomeComponents.swift */,
 				47122D6E07120D2D13CDEF9C /* Info.plist */,
+				6596D3E397CABCC9FD51D225 /* LaunchView.swift */,
+				D443555ACB253BED18459ECC /* LocalTunnel.swift */,
 				CFC20EDE5853BB8E68B9D20E /* LocationAPI.swift */,
 				4146D4F32E55E6241EFCD269 /* LoginView.swift */,
 				68EDBF284E1E3A8E44C9DDF7 /* MainTabView.swift */,
 				5DA17A390E2A5A062A28BD2C /* MapHomeView.swift */,
 				4F9D1B701173CFAE257511FF /* OnDeviceLocationService.swift */,
+				7C41843E694C91E749033044 /* OnDevicePairing.swift */,
 				36837D2CEAFEF3E416D87921 /* PairingService.swift */,
+				DEF9CE4B86ED5CBE6F5EB46F /* PhoneSetupView.swift */,
+				878FD44A28835E109CC4B38C /* PlaceViews.swift */,
 				DF3B1206BA4C1076D0962AD4 /* RouteEngine.swift */,
 				E845F92F91B91E29E8E5AD17 /* RoutePanel.swift */,
 				2F6704E4E43632785C1A5F34 /* SavedModels.swift */,
-				E6F81B3BD94B6B334D8B3128 /* SavedSheet.swift */,
 				4D02DE99BB015A0A818066AA /* SettingsView.swift */,
 				26079CE314542ED66C07C1B8 /* Spots.swift */,
 				365E5A6D651D16F05F577CFD /* SubscriptionExpiredView.swift */,
@@ -118,12 +181,40 @@
 			path = Anyloc;
 			sourceTree = "<group>";
 		};
+		AB22BA2847E3AA296B0991C2 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				969C3E8D16992594FAD3E5B2 /* Loopback.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
 		AD156425435B8D9D422CAFE1 /* Products */ = {
 			isa = PBXGroup;
 			children = (
 				24F52AC859702015796FEBA8 /* Anyloc.app */,
+				5849D8AA170CA426F6BF3AA4 /* AnylocTests.xctest */,
+				CF6CA6AFDF052F8969E6BE96 /* AnylocTunnel.appex */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		D13014F10D7A096801F58541 /* AnylocTests */ = {
+			isa = PBXGroup;
+			children = (
+				813382C4E2EB3EB388738F1C /* LoopbackTests.swift */,
+			);
+			path = AnylocTests;
+			sourceTree = "<group>";
+		};
+		E6052F15CA17F07876326D76 /* AnylocTunnel */ = {
+			isa = PBXGroup;
+			children = (
+				117C01A23159EE713FA4CA9C /* AnylocTunnel.entitlements */,
+				FF047009E06270095E26FB2D /* Info.plist */,
+				687676423462DD24A31ECB38 /* PacketTunnelProvider.swift */,
+			);
+			path = AnylocTunnel;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -136,17 +227,54 @@
 				27FDC74D370131CFBA372710 /* Sources */,
 				528B47DF30635F7459CF19DA /* Resources */,
 				52DC76173DCFDC66C873EDDF /* Frameworks */,
+				8B31635033BC8FACC377E6E4 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				4E1DC98AC92C66EA192CF5B5 /* PBXTargetDependency */,
+			);
+			name = Anyloc;
+			packageProductDependencies = (
+				AC25D3BE91591A795C395A7A /* MapLibre */,
+			);
+			productName = Anyloc;
+			productReference = 24F52AC859702015796FEBA8 /* Anyloc.app */;
+			productType = "com.apple.product-type.application";
+		};
+		91AC04ACE58D072DB19DA90C /* AnylocTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 2AF193906CA22B6E9E38AA21 /* Build configuration list for PBXNativeTarget "AnylocTests" */;
+			buildPhases = (
+				0867D2132BEC2FBABAA22431 /* Sources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 			);
-			name = Anyloc;
+			name = AnylocTests;
 			packageProductDependencies = (
 			);
-			productName = Anyloc;
-			productReference = 24F52AC859702015796FEBA8 /* Anyloc.app */;
-			productType = "com.apple.product-type.application";
+			productName = AnylocTests;
+			productReference = 5849D8AA170CA426F6BF3AA4 /* AnylocTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		920EC1DC23E2833304D02A40 /* AnylocTunnel */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7C17A609085BC8C329261F16 /* Build configuration list for PBXNativeTarget "AnylocTunnel" */;
+			buildPhases = (
+				DE576A776115F99DCED97233 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = AnylocTunnel;
+			packageProductDependencies = (
+			);
+			productName = AnylocTunnel;
+			productReference = CF6CA6AFDF052F8969E6BE96 /* AnylocTunnel.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -160,6 +288,12 @@
 					701D3F3BD59FF61E1CB2EDF2 = {
 						DevelopmentTeam = L6WH68WM49;
 					};
+					91AC04ACE58D072DB19DA90C = {
+						DevelopmentTeam = L6WH68WM49;
+					};
+					920EC1DC23E2833304D02A40 = {
+						DevelopmentTeam = L6WH68WM49;
+					};
 				};
 			};
 			buildConfigurationList = 515F2447E986480005493E95 /* Build configuration list for PBXProject "Anyloc" */;
@@ -171,12 +305,17 @@
 			);
 			mainGroup = 49BF93E731F21B8F36398D71;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				483B232CE87A0E649A013079 /* XCRemoteSwiftPackageReference "maplibre-gl-native-distribution" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = AD156425435B8D9D422CAFE1 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
 				701D3F3BD59FF61E1CB2EDF2 /* Anyloc */,
+				920EC1DC23E2833304D02A40 /* AnylocTunnel */,
+				91AC04ACE58D072DB19DA90C /* AnylocTests */,
 			);
 		};
 /* End PBXProject section */
@@ -187,30 +326,47 @@
 			buildActionMask = 2147483647;
 			files = (
 				9AC4D649A64527E585CB8C64 /* Assets.xcassets in Resources */,
+				C7B0ED5D7FE64F0D0C1A779D /* CityStyle.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		0867D2132BEC2FBABAA22431 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EC50A1305A983AE69CFA23FF /* Loopback.swift in Sources */,
+				1AEC477A9775D01F56FECB03 /* LoopbackTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		27FDC74D370131CFBA372710 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				46863A82C5F079F231350956 /* AccountService.swift in Sources */,
 				9955F27D99BD04DCEF1598BA /* AnylocApp.swift in Sources */,
 				EB52FA75D5EC780D57D74EDF /* AppErrorReporter.swift in Sources */,
 				5A681B81212BC8DB20F3BB25 /* AuthService.swift in Sources */,
+				23A8F3E2A89730B554C5BBCB /* CityMap.swift in Sources */,
 				CBB78CFBDC5BC9F210BF7855 /* HomeComponents.swift in Sources */,
+				079B86137424C5B9F76022E3 /* LaunchView.swift in Sources */,
+				9C276A62FFA7B5E31DCC9AB5 /* LocalTunnel.swift in Sources */,
 				1C0714F378382D8379766405 /* LocationAPI.swift in Sources */,
 				FB53196D1FD8C12D97F6C1B1 /* LoginView.swift in Sources */,
+				79BC63C5A4B1CBC91BBD3462 /* Loopback.swift in Sources */,
 				84E7E8669F64DE5C49D5217A /* MainTabView.swift in Sources */,
 				C7FABBF3D04B1ECEF288F7D6 /* MapHomeView.swift in Sources */,
 				019B27DCF7DD8A85B5DC418B /* OnDeviceLocationService.swift in Sources */,
+				AFB4A65DC6F285868AAC2760 /* OnDevicePairing.swift in Sources */,
 				A8E9B68771E1A17D10B87FFD /* PairingService.swift in Sources */,
+				F19FEB74C2511B6BF5B9483D /* PhoneSetupView.swift in Sources */,
+				83741B3A5091C8341632FD1C /* PlaceViews.swift in Sources */,
 				CA375C1BC5C61B29CA3EE1A7 /* RouteEngine.swift in Sources */,
 				12656B2BB942AF659CF29CED /* RoutePanel.swift in Sources */,
 				59EF164F980141B849123668 /* SavedModels.swift in Sources */,
-				6608D882E2DF31187118E384 /* SavedSheet.swift in Sources */,
 				21487D0B8A1E885F3616133F /* SettingsView.swift in Sources */,
 				4A323DB1F3D91F1DEB64CB9F /* Spots.swift in Sources */,
 				E23233C1FF33AA1DE83054E7 /* SubscriptionExpiredView.swift in Sources */,
@@ -220,7 +376,24 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		DE576A776115F99DCED97233 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9AF2670FA47851F821FE2E1B /* Loopback.swift in Sources */,
+				3D3C4D4E0C5595E3554444AF /* PacketTunnelProvider.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		4E1DC98AC92C66EA192CF5B5 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 920EC1DC23E2833304D02A40 /* AnylocTunnel */;
+			targetProxy = 99CB6C7F36EDD07903F7C81B /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		171AAD3D5573B5E6AADBDD22 /* Release */ = {
@@ -235,12 +408,11 @@
 					"\"Vendor\"",
 				);
 				INFOPLIST_FILE = Anyloc/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = anyloc.io;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = io.anyloc.app;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(ANYLOC_BUNDLE_ID)";
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -250,6 +422,8 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				ANYLOC_BUNDLE_ID = io.anyloc.app;
+				ANYLOC_DISPLAY_NAME = Anyloc;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
@@ -310,6 +484,70 @@
 			};
 			name = Debug;
 		};
+		21FF5FFB40C848D638BF10BD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = AnylocTunnel/AnylocTunnel.entitlements;
+				INFOPLIST_FILE = AnylocTunnel/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(ANYLOC_BUNDLE_ID).tunnel";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		4662E53F2D6D3A192C2FB9BF /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = AnylocTunnel/AnylocTunnel.entitlements;
+				INFOPLIST_FILE = AnylocTunnel/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(ANYLOC_BUNDLE_ID).tunnel";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		716D56431ACD0DD49AE7B652 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = io.anyloc.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		8E13392893C6E3C9EA8A6E07 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = io.anyloc.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
 		8F98C5F51BF45F1DBACBA736 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -322,12 +560,11 @@
 					"\"Vendor\"",
 				);
 				INFOPLIST_FILE = Anyloc/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = anyloc.io;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = io.anyloc.app;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(ANYLOC_BUNDLE_ID)";
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -337,6 +574,8 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				ANYLOC_BUNDLE_ID = io.anyloc.app;
+				ANYLOC_DISPLAY_NAME = Anyloc;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
@@ -393,11 +632,29 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		2AF193906CA22B6E9E38AA21 /* Build configuration list for PBXNativeTarget "AnylocTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8E13392893C6E3C9EA8A6E07 /* Debug */,
+				716D56431ACD0DD49AE7B652 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 		515F2447E986480005493E95 /* Build configuration list for PBXProject "Anyloc" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				179B929304D8B6C170048CF2 /* Debug */,
 				D6F7110A6581CE1795B608C5 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		7C17A609085BC8C329261F16 /* Build configuration list for PBXNativeTarget "AnylocTunnel" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4662E53F2D6D3A192C2FB9BF /* Debug */,
+				21FF5FFB40C848D638BF10BD /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
@@ -412,6 +669,25 @@
 			defaultConfigurationName = Debug;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		483B232CE87A0E649A013079 /* XCRemoteSwiftPackageReference "maplibre-gl-native-distribution" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/maplibre/maplibre-gl-native-distribution";
+			requirement = {
+				kind = exactVersion;
+				version = 7.1.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		AC25D3BE91591A795C395A7A /* MapLibre */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 483B232CE87A0E649A013079 /* XCRemoteSwiftPackageReference "maplibre-gl-native-distribution" */;
+			productName = MapLibre;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 841FA9CD07498ECB1D0933FC /* Project object */;
 }

@@ -1,6 +1,8 @@
 import type { SubscriptionAccess } from "@/lib/subscription";
 
 export const IOS_ADHOC_BUNDLE_ID = "io.anyloc.app";
+/** L'extension VPN embarquée dans l'app (apps/ios/AnylocTunnel). */
+export const IOS_ADHOC_TUNNEL_BUNDLE_ID = `${IOS_ADHOC_BUNDLE_ID}.tunnel`;
 
 /** Plans qui incluent l'app iPhone (la « formule 1 an »). */
 export const IOS_ADHOC_ELIGIBLE_PLANS = new Set(["annual", "year_v2", "admin", "clipper"]);

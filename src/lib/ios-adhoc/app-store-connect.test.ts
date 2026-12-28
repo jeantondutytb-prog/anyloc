@@ -141,3 +141,54 @@ describe("normalizeAscPrivateKey", () => {
     });
   }
 });
+
+describe("bundle ids", () => {
+  const both = {
+    status: 200,
+    json: {
+      data: [
+        { id: "TUNNEL", attributes: { identifier: "io.anyloc.app.tunnel" } },
+        { id: "APP", attributes: { identifier: "io.anyloc.app" } },
+      ],
+    },
+  };
+
+  it("never mistakes the VPN extension for the app", async () => {
+    const { impl } = fakeFetch([both]);
+    assert.equal(await createAscClient(creds, impl).findBundleIdId("io.anyloc.app"), "APP");
+  });
+
+  it("fails clearly when the id does not exist", async () => {
+    const { impl } = fakeFetch([{ status: 200, json: { data: [] } }]);
+    await assert.rejects(createAscClient(creds, impl).findBundleIdId("io.anyloc.app"), /introuvable : io\.anyloc\.app/);
+  });
+
+  it("creates a missing id and allows it to run a VPN", async () => {
+    const { impl, calls } = fakeFetch([
+      { status: 200, json: { data: [] } },
+      { status: 201, json: { data: { id: "NEW" } } },
+      { status: 200, json: { data: [] } },
+      { status: 201, json: { data: { id: "CAP" } } },
+    ]);
+    assert.equal(await createAscClient(creds, impl).ensureVpnBundleId("io.anyloc.app.tunnel", "Anyloc Tunnel"), "NEW");
+    assert.deepEqual(calls[1].body, {
+      data: { type: "bundleIds", attributes: { identifier: "io.anyloc.app.tunnel", name: "Anyloc Tunnel", platform: "IOS" } },
+    });
+    assert.deepEqual(calls[3].body, {
+      data: {
+        type: "bundleIdCapabilities",
+        attributes: { capabilityType: "NETWORK_EXTENSIONS" },
+        relationships: { bundleId: { data: { type: "bundleIds", id: "NEW" } } },
+      },
+    });
+  });
+
+  it("changes nothing once the id is ready", async () => {
+    const { impl, calls } = fakeFetch([
+      both,
+      { status: 200, json: { data: [{ attributes: { capabilityType: "NETWORK_EXTENSIONS" } }] } },
+    ]);
+    assert.equal(await createAscClient(creds, impl).ensureVpnBundleId("io.anyloc.app", "Anyloc"), "APP");
+    assert.deepEqual(calls.map((call) => call.method), ["GET", "GET"]);
+  });
+});

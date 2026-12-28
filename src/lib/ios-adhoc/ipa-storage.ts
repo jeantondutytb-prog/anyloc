@@ -1,27 +1,33 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 
-// Signed IPAs live in a private Supabase Storage bucket. The re-sign workflow
-// posts the IPA to /api/ios/builds/complete, so GitHub needs no Supabase key.
+// Signed IPAs live in a private Supabase Storage bucket. The re-sign workflow asks
+// /api/ios/builds/upload-url for a one-file link and sends the IPA straight to the
+// bucket: it is too big for a Vercel request, and GitHub needs no Supabase key.
 
 const BUCKET = "ios-adhoc";
 const SIGNED_URL_TTL_SECONDS = 60 * 60;
 
-/** Well under Vercel's 4.5 MB request limit once base64-encoded. */
-export const MAX_IPA_BYTES = 3 * 1024 * 1024;
+const ipaPath = (buildId: string) => `builds/${buildId}.ipa`;
 
-export async function storeIpa(buildId: string, ipa: Buffer) {
+/** A link that accepts this build's IPA, and nothing else. */
+export async function createIpaUploadUrl(buildId: string) {
   const storage = createAdminClient().storage;
-  const path = `builds/${buildId}.ipa`;
-  const upload = () =>
-    storage.from(BUCKET).upload(path, ipa, { contentType: "application/octet-stream", upsert: true });
+  const create = () => storage.from(BUCKET).createSignedUploadUrl(ipaPath(buildId), { upsert: true });
 
-  let { error } = await upload();
-  if (error && /bucket not found/i.test(error.message)) {
+  let { data, error } = await create();
+  if (error && /bucket not found|related resource/i.test(error.message)) {
     await storage.createBucket(BUCKET, { public: false });
-    ({ error } = await upload());
+    ({ data, error } = await create());
   }
-  if (error) throw error;
-  return path;
+  if (error || !data) throw error ?? new Error("Lien d'envoi indisponible.");
+  return data.signedUrl;
+}
+
+/** Path of the uploaded IPA, or null when nothing usable arrived. */
+export async function findUploadedIpa(buildId: string) {
+  const path = ipaPath(buildId);
+  const { data } = await createAdminClient().storage.from(BUCKET).info(path);
+  return data?.size ? path : null;
 }
 
 export async function signedIpaUrl(path: string) {

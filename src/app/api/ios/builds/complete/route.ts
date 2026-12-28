@@ -1,6 +1,6 @@
 import { isBuildCallbackAuthorized } from "@/lib/ios-adhoc/callback-auth";
 import { ensureBuildForPendingDevices } from "@/lib/ios-adhoc/service";
-import { MAX_IPA_BYTES, storeIpa } from "@/lib/ios-adhoc/ipa-storage";
+import { findUploadedIpa } from "@/lib/ios-adhoc/ipa-storage";
 import { completeBuild, getBuild } from "@/lib/ios-adhoc/store";
 
 export async function POST(request: Request) {
@@ -17,19 +17,18 @@ export async function POST(request: Request) {
 
   if (body?.status === "succeeded") {
     const udids = Array.isArray(body.udids) ? body.udids.filter((u): u is string => typeof u === "string") : [];
-    const ipa = typeof body.ipaBase64 === "string" ? Buffer.from(body.ipaBase64, "base64") : null;
     const bundleVersion = typeof body.bundleVersion === "string" ? body.bundleVersion : "";
-    if (!udids.length || !ipa?.length || !bundleVersion) {
+    if (!udids.length || !bundleVersion) {
       return Response.json({ error: "Champs manquants." }, { status: 400 });
-    }
-    if (ipa.length > MAX_IPA_BYTES) {
-      return Response.json({ error: "IPA trop lourde." }, { status: 413 });
     }
     // Only a build still waiting for its result gets a file.
     if ((await getBuild(buildId))?.status !== "queued") {
       return Response.json({ error: "Build inconnu ou déjà terminé." }, { status: 409 });
     }
-    const ipaBlobPath = await storeIpa(buildId, ipa);
+    const ipaBlobPath = await findUploadedIpa(buildId);
+    if (!ipaBlobPath) {
+      return Response.json({ error: "IPA non reçue." }, { status: 400 });
+    }
     await completeBuild(buildId, { status: "succeeded", udids, ipaBlobPath, bundleVersion });
   } else if (body?.status === "failed") {
     await completeBuild(buildId, {

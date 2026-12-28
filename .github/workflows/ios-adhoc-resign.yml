@@ -43,24 +43,33 @@ jobs:
           security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
           rm "$RUNNER_TEMP/dist.p12"
 
-      - name: Generate ad hoc profile
+      - name: Download base IPA
+        id: base
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download ios-base --pattern Anyloc.ipa --dir "$RUNNER_TEMP" --clobber
+          # The app without a computer carries a VPN extension, signed with its own profile.
+          if unzip -l "$RUNNER_TEMP/Anyloc.ipa" | grep "PlugIns/AnylocTunnel.appex/Info.plist" > /dev/null; then
+            echo "tunnel_profile=$RUNNER_TEMP/tunnel.mobileprovision" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Generate ad hoc profiles
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
           ASC_DISTRIBUTION_CERT_ID: ${{ secrets.ASC_DISTRIBUTION_CERT_ID }}
-        run: npx tsx scripts/ios-adhoc-profile.ts "$RUNNER_TEMP/adhoc.mobileprovision" "$RUNNER_TEMP/udids.json"
-
-      - name: Download base IPA
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release download ios-base --pattern Anyloc.ipa --dir "$RUNNER_TEMP" --clobber
+          TUNNEL_PROFILE: ${{ steps.base.outputs.tunnel_profile }}
+        run: npx tsx scripts/ios-adhoc-profile.ts "$RUNNER_TEMP/adhoc.mobileprovision" "$RUNNER_TEMP/udids.json" "$TUNNEL_PROFILE"
 
       - name: Re-sign
         id: resign
+        env:
+          TUNNEL_PROFILE: ${{ steps.base.outputs.tunnel_profile }}
         run: |
           chmod +x scripts/resign-ios-adhoc.sh
-          VERSION="$(scripts/resign-ios-adhoc.sh "$RUNNER_TEMP/Anyloc.ipa" "$RUNNER_TEMP/adhoc.mobileprovision" "$RUNNER_TEMP/Anyloc-adhoc.ipa" | tail -1)"
+          VERSION="$(scripts/resign-ios-adhoc.sh "$RUNNER_TEMP/Anyloc.ipa" "$RUNNER_TEMP/adhoc.mobileprovision" "$RUNNER_TEMP/Anyloc-adhoc.ipa" "$TUNNEL_PROFILE" | tail -1)"
           echo "bundle_version=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Report success
@@ -68,15 +77,23 @@ jobs:
           ANYLOC_API_URL: ${{ secrets.ANYLOC_API_URL }}
           IOS_BUILD_CALLBACK_SECRET: ${{ secrets.IOS_BUILD_CALLBACK_SECRET }}
           BUNDLE_VERSION: ${{ steps.resign.outputs.bundle_version }}
-        # The IPA (~1 MB) goes to the API, which stores it in Supabase Storage.
+        # The IPA goes straight to Supabase Storage with a one-file link: it is
+        # too big for a request to the API.
         run: |
-          base64 -i "$RUNNER_TEMP/Anyloc-adhoc.ipa" | tr -d '\n' > "$RUNNER_TEMP/ipa.b64"
+          UPLOAD_URL="$(jq -n --arg id "$BUILD_ID" '{buildId: $id}' |
+            curl -fsS -X POST "$ANYLOC_API_URL/api/ios/builds/upload-url" \
+              -H "Authorization: Bearer $IOS_BUILD_CALLBACK_SECRET" \
+              -H "Content-Type: application/json" \
+              --data @- | jq -er .url)"
+          echo "::add-mask::$UPLOAD_URL"
+          curl -fsS --retry 3 -X PUT "$UPLOAD_URL" \
+            -H "Content-Type: application/octet-stream" \
+            --upload-file "$RUNNER_TEMP/Anyloc-adhoc.ipa" > /dev/null
           jq -n \
             --arg id "$BUILD_ID" \
             --arg version "$BUNDLE_VERSION" \
-            --rawfile ipa "$RUNNER_TEMP/ipa.b64" \
             --slurpfile udids "$RUNNER_TEMP/udids.json" \
-            '{buildId: $id, status: "succeeded", ipaBase64: $ipa, bundleVersion: $version, udids: $udids[0]}' |
+            '{buildId: $id, status: "succeeded", bundleVersion: $version, udids: $udids[0]}' |
             curl -fsS -X POST "$ANYLOC_API_URL/api/ios/builds/complete" \
               -H "Authorization: Bearer $IOS_BUILD_CALLBACK_SECRET" \
               -H "Content-Type: application/json" \

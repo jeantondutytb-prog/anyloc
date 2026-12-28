@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct MainTabView: View {
+    @State private var showSetup = false
+
     var body: some View {
         // The keyboard must slide over the map screen, never push it up. A plain
         // `ignoresSafeArea(.keyboard)` still let the layout shift; laying the screen
@@ -11,9 +13,12 @@ struct MainTabView: View {
             }
         }
         .ignoresSafeArea(.keyboard, edges: .bottom)
-        .background(Theme.Dark.bg.ignoresSafeArea())
+        .background(Theme.Light.map.ignoresSafeArea())
         .task {
             await PairingService.shared.refreshPairingStatus()
+            // Nothing can move the position yet: do the one-time setup first.
+            showSetup = !OnDeviceLocationService.shared.hasPairing
         }
+        .fullScreenCover(isPresented: $showSetup) { PhoneSetupView() }
     }
 }

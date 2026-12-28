@@ -7,12 +7,10 @@ struct PairingSessionResponse: Decodable {
 }
 
 /// Fetches the RemotePairing record Anyloc Setup uploaded, so on-device spoofing
-/// (through LocalDevVPN) works without the computer.
+/// works without the computer.
 @MainActor
 final class PairingService {
     static let shared = PairingService()
-
-    static let localDevVpnAppStoreURL = URL(string: "https://apps.apple.com/app/localdevvpn/id6755608044")!
 
     private let apiBaseURL = URL(string: "https://www.anyloc.io")!
 

@@ -5,10 +5,10 @@ import IDevice
 
 /// Drives the iPhone's own location simulation without a computer.
 ///
-/// LocalDevVPN loops 10.7.0.1 back to the iPhone, so with a RemotePairing
+/// Anyloc's own VPN (LocalTunnel) loops 10.7.0.1 back to the iPhone, so with a RemotePairing
 /// record the app can talk to its own developer services: RemotePairing
 /// tunnel (port 49152) → RSD → DVT LocationSimulation. iOS 26.4+ drops the
-/// older lockdown TLS sessions over LocalDevVPN ("Broken pipe"), so lockdown
+/// older lockdown TLS sessions over such a loopback ("Broken pipe"), so lockdown
 /// pairing records are not used here. The simulated location only lasts while that DVT
 /// connection is open, so the session is kept alive (see BackgroundKeeper).
 @MainActor
@@ -23,12 +23,11 @@ final class OnDeviceLocationService: ObservableObject {
     }
 
     @Published private(set) var phase: Phase = .idle
-    /// Set when LocalDevVPN isn't on — the one thing the user has to do.
-    @Published var needsVPN = false
 
     var isConnected: Bool { phase == .connected }
 
-    /// Anyloc Setup drops this file over USB the first time the iPhone is plugged in.
+    /// Made on the iPhone itself (OnDevicePairing, iOS 27+), or dropped over USB
+    /// by Anyloc Setup the first time the iPhone is plugged in.
     var hasPairing: Bool {
         Self.securePairingDrop()
         return FileManager.default.fileExists(atPath: Self.pairingURL.path)
@@ -123,6 +122,27 @@ final class OnDeviceLocationService: ObservableObject {
         try url.setResourceValues(values)
     }
 
+    /// Keeps the record this iPhone just made with itself, in place of any other.
+    static func adoptPairing(_ data: Data) throws {
+        guard isRemotePairingRecord(data) else {
+            throw DeviceError.message("Le jumelage est incomplet. Réessaie.")
+        }
+        try FileManager.default.createDirectory(
+            at: pairingURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try data.write(to: pairingURL, options: .atomic)
+        try protectPairing()
+        // An older record waiting in Documents would replace the new one.
+        try? FileManager.default.removeItem(at: droppedPairingURL)
+    }
+
+    /// Opens the whole chain once, right after the pairing, so the VPN prompt and
+    /// the developer image download happen during the setup.
+    func finishSetup() async throws {
+        await reset()
+        await connect(mayAskForVPN: true)
+        guard isConnected else { throw DeviceError.message(failureMessage) }
+    }
+
     /// The tunnel call may rewrite the record (a fresh pair-setup): keep the new one.
     private static func savePairing(_ data: Data) {
         do {
@@ -144,11 +164,11 @@ final class OnDeviceLocationService: ObservableObject {
             return
         }
         guard phase != .working, !isConnected else { return }
-        await connect(promptForVPN: false)
+        await connect(mayAskForVPN: false)
     }
 
     func setLocation(lat: Double, lng: Double) async throws {
-        if !isConnected { await connect(promptForVPN: true) }
+        if !isConnected { await connect(mayAskForVPN: true) }
         guard isConnected else { throw DeviceError.message(failureMessage) }
         do {
             try await sendLocation(lat: lat, lng: lng)
@@ -156,7 +176,7 @@ final class OnDeviceLocationService: ObservableObject {
             // The tunnel dies when iOS suspends us; reconnect once and retry.
             log("Tunnel perdu, reconnexion")
             await reset()
-            await connect(promptForVPN: true)
+            await connect(mayAskForVPN: true)
             guard isConnected else { throw DeviceError.message(failureMessage) }
             try await sendLocation(lat: lat, lng: lng)
         }
@@ -190,7 +210,7 @@ final class OnDeviceLocationService: ObservableObject {
         if isConnected, (try? await sendLocation(lat: applied.lat, lng: applied.lng)) != nil { return }
         log("Position perdue, reconnexion")
         await reset()
-        await connect(promptForVPN: false)
+        await connect(mayAskForVPN: false)
         // Re-read: a new teleport may have landed during the reconnection, and
         // sending the old point now would override it until the next beat.
         guard isConnected, let current = self.applied else {
@@ -213,6 +233,7 @@ final class OnDeviceLocationService: ObservableObject {
         try? await deadline(5, "Effacement de la position") { try await session.clearLocation() }
         await reset()
         keeper.stop()
+        LocalTunnel.shared.stop()
         phase = .idle
         log("Position réelle rétablie")
     }
@@ -227,27 +248,35 @@ final class OnDeviceLocationService: ObservableObject {
         try await deadline(8, "Envoi de la position") { try await session.setLocation(lat: lat, lng: lng) }
     }
 
-    private func connect(promptForVPN: Bool) async {
+    private func connect(mayAskForVPN: Bool) async {
         if let connecting {
             await connecting.value
             // A silent warm-up just failed: the user tapped, so try once more for real.
-            if isConnected || !promptForVPN { return }
+            if isConnected || !mayAskForVPN { return }
         }
-        let task = Task { await performConnect(promptForVPN: promptForVPN) }
+        let task = Task { await performConnect(mayAskForVPN: mayAskForVPN) }
         connecting = task
         await task.value
         connecting = nil
     }
 
-    private func performConnect(promptForVPN: Bool) async {
+    private func performConnect(mayAskForVPN: Bool) async {
         Self.securePairingDrop()
         guard let pairing = try? Data(contentsOf: Self.pairingURL) else { return }
         phase = .working
         let session = session
         do {
-            try await openTunnel(pairing: pairing, promptForVPN: promptForVPN)
+            try await openTunnel(pairing: pairing, mayAskForVPN: mayAskForVPN)
             let mounted = try await deadline(10, "Vérification de l'image développeur") {
                 try await session.isDeveloperImageMounted()
+            }
+            // iOS 27.2 offers the service with no image at all (checked on an iPhone 13 Pro
+            // with nothing mounted). A Mac with Xcode also installs its own, which the lookup
+            // doesn't list and which makes ours fail. So ask for the service first.
+            if !mounted, await canSimulateLocation() {
+                phase = .connected
+                log("Prêt sans ordi (sans monter d'image)")
+                return
             }
             if !mounted {
                 log("Montage de l'image développeur")
@@ -256,7 +285,7 @@ final class OnDeviceLocationService: ObservableObject {
                 }
                 try await deadline(60, "Montage de l'image développeur") { try await session.mountDeveloperImage(files) }
                 // The DVT services only show up in a fresh RSD handshake.
-                try await openTunnel(pairing: Self.storedPairing() ?? pairing, promptForVPN: promptForVPN)
+                try await openTunnel(pairing: Self.storedPairing() ?? pairing, mayAskForVPN: mayAskForVPN)
             }
 
             try await deadline(15, "Ouverture de la simulation de position") { try await session.openLocationSimulation() }
@@ -265,7 +294,17 @@ final class OnDeviceLocationService: ObservableObject {
         } catch {
             await reset()
             phase = .failed(error.localizedDescription)
-            AppErrorReporter.report("ondevice/connect", error, context: ["prompt_vpn": promptForVPN])
+            AppErrorReporter.report("ondevice/connect", error, context: ["may_ask_vpn": mayAskForVPN])
+        }
+    }
+
+    private func canSimulateLocation() async -> Bool {
+        let session = session
+        do {
+            try await deadline(15, "Ouverture de la simulation de position") { try await session.openLocationSimulation() }
+            return true
+        } catch {
+            return false
         }
     }
 
@@ -273,19 +312,17 @@ final class OnDeviceLocationService: ObservableObject {
         try? Data(contentsOf: pairingURL)
     }
 
-    private func openTunnel(pairing: Data, promptForVPN: Bool) async throws {
+    private func openTunnel(pairing: Data, mayAskForVPN: Bool) async throws {
+        try await LocalTunnel.shared.start(mayAsk: mayAskForVPN)
         let session = session
         let updated: Data
         do {
-            updated = try await deadline(20, "Connexion à LocalDevVPN") { try await session.openTunnel(pairing: pairing) }
+            updated = try await deadline(20, "Connexion à l'iPhone") { try await session.openTunnel(pairing: pairing) }
         } catch {
             log("Tunnel : \(error.localizedDescription)")
-            // Nothing answers on 10.7.0.1: LocalDevVPN is off (or Wi-Fi is off).
             guard Self.isUnreachable(error) else { throw error }
-            needsVPN = promptForVPN
-            throw DeviceError.message("iPhone injoignable : ouvre LocalDevVPN, appuie sur Connect (Wi-Fi allumé), puis réessaie.")
+            throw DeviceError.message("iPhone injoignable : allume le Wi-Fi, vérifie que le mode développeur est activé, puis réessaie.")
         }
-        needsVPN = false
         if updated != pairing { Self.savePairing(updated) }
     }
 
@@ -323,7 +360,7 @@ final class OnDeviceLocationService: ObservableObject {
             }
             Task.detached {
                 try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
-                once.resume(.failure(DeviceError.message("\(step) : l'iPhone ne répond pas. Vérifie que LocalDevVPN est connecté, puis réessaie.")))
+                once.resume(.failure(DeviceError.message("\(step) : l'iPhone ne répond pas. Vérifie que le Wi-Fi est allumé, puis réessaie.")))
             }
         }
     }
@@ -395,9 +432,9 @@ enum DeviceError: LocalizedError {
 /// Owns the idevice handles. The library's adapter/stream handles are not
 /// thread-safe, so every call runs on one dedicated thread.
 private final class DeviceSession: @unchecked Sendable {
-    static let loopbackIP = "10.7.0.1"
+    static let loopbackIP = LoopbackAddress.peer
 
-    /// RemotePairing service, reached through LocalDevVPN's loopback.
+    /// RemotePairing service, reached through the loopback VPN.
     static let remotePairingPort: UInt16 = 49152
 
     private let thread = FFIThread()
@@ -414,7 +451,7 @@ private final class DeviceSession: @unchecked Sendable {
     }
 
     /// Opens the RemotePairing tunnel and its RSD handshake (pair-verify with
-    /// the record Anyloc Setup made over USB). Works before the developer image
+    /// the stored record). Works before the developer image
     /// is mounted, so the image is checked and mounted through it. Returns the
     /// record as the library left it, in case a pair-setup rewrote it.
     func openTunnel(pairing data: Data) async throws -> Data {
@@ -422,8 +459,8 @@ private final class DeviceSession: @unchecked Sendable {
             closeAll()
             var pairingFile: OpaquePointer?
             try data.withUnsafeBytes { raw in
-                try check(rp_pairing_file_from_bytes(raw.bindMemory(to: UInt8.self).baseAddress, UInt(raw.count), &pairingFile),
-                          "Pairing invalide (rebranche l'iPhone à Anyloc sur l'ordinateur)")
+                try ffiCheck(rp_pairing_file_from_bytes(raw.bindMemory(to: UInt8.self).baseAddress, UInt(raw.count), &pairingFile),
+                          "Jumelage invalide")
             }
             defer { rp_pairing_file_free(pairingFile) }
 
@@ -433,7 +470,7 @@ private final class DeviceSession: @unchecked Sendable {
             inet_pton(AF_INET, Self.loopbackIP, &addr.sin_addr)
             try withUnsafePointer(to: &addr) { ptr in
                 try ptr.withMemoryRebound(to: sockaddr.self, capacity: 1) { sa in
-                    try check(tunnel_create_rppairing(
+                    try ffiCheck(tunnel_create_rppairing(
                         sa, socklen_t(MemoryLayout<sockaddr_in>.stride), "Anyloc", pairingFile,
                         nil, nil, &adapter, &handshake
                     ), "Tunnel RemotePairing")
@@ -442,7 +479,7 @@ private final class DeviceSession: @unchecked Sendable {
 
             var bytes: UnsafeMutablePointer<UInt8>?
             var len: UInt = 0
-            try check(rp_pairing_file_to_bytes(pairingFile, &bytes, &len), "Pairing")
+            try ffiCheck(rp_pairing_file_to_bytes(pairingFile, &bytes, &len), "Pairing")
             defer { idevice_data_free(bytes, len) }
             return bytes.map { Data(bytes: $0, count: Int(len)) } ?? data
         }
@@ -451,7 +488,7 @@ private final class DeviceSession: @unchecked Sendable {
     func isDeveloperImageMounted() async throws -> Bool {
         try await thread.call { [self] in
             var mounter: OpaquePointer?
-            try check(image_mounter_connect_rsd(adapter, handshake, &mounter), "Image mounter")
+            try ffiCheck(image_mounter_connect_rsd(adapter, handshake, &mounter), "Image mounter")
             defer { image_mounter_free(mounter) }
             var sig: UnsafeMutablePointer<UInt8>?
             var len: UInt = 0
@@ -467,21 +504,21 @@ private final class DeviceSession: @unchecked Sendable {
     func mountDeveloperImage(_ files: DeveloperImage.Files) async throws {
         try await thread.call { [self] in
             var lockdown: OpaquePointer?
-            try check(lockdownd_connect_rsd(adapter, handshake, &lockdown), "Lockdown")
+            try ffiCheck(lockdownd_connect_rsd(adapter, handshake, &lockdown), "Lockdown")
             defer { lockdownd_client_free(lockdown) }
             var value: plist_t?
-            try check(lockdownd_get_value(lockdown, "UniqueChipID", nil, &value), "UniqueChipID")
+            try ffiCheck(lockdownd_get_value(lockdown, "UniqueChipID", nil, &value), "UniqueChipID")
             var ecid: UInt64 = 0
             plist_get_uint_val(value, &ecid)
             plist_free(value)
 
             var mounter: OpaquePointer?
-            try check(image_mounter_connect_rsd(adapter, handshake, &mounter), "Image mounter")
+            try ffiCheck(image_mounter_connect_rsd(adapter, handshake, &mounter), "Image mounter")
             defer { image_mounter_free(mounter) }
             try files.image.withUnsafeBytes { img in
                 try files.trustCache.withUnsafeBytes { tc in
                     try files.buildManifest.withUnsafeBytes { bm in
-                        try check(image_mounter_mount_personalized_rsd(
+                        try ffiCheck(image_mounter_mount_personalized_rsd(
                             mounter, adapter, handshake,
                             img.bindMemory(to: UInt8.self).baseAddress, img.count,
                             tc.bindMemory(to: UInt8.self).baseAddress, tc.count,
@@ -496,22 +533,22 @@ private final class DeviceSession: @unchecked Sendable {
 
     func openLocationSimulation() async throws {
         try await thread.call { [self] in
-            try check(remote_server_connect_rsd(adapter, handshake, &remoteServer), "Remote server")
-            try check(location_simulation_new(remoteServer, &locationSim), "LocationSimulation")
+            try ffiCheck(remote_server_connect_rsd(adapter, handshake, &remoteServer), "Remote server")
+            try ffiCheck(location_simulation_new(remoteServer, &locationSim), "LocationSimulation")
         }
     }
 
     func setLocation(lat: Double, lng: Double) async throws {
         try await thread.call { [self] in
             guard locationSim != nil else { throw DeviceError.message("Simulation non ouverte") }
-            try check(location_simulation_set(locationSim, lat, lng), "Envoi de la position")
+            try ffiCheck(location_simulation_set(locationSim, lat, lng), "Envoi de la position")
         }
     }
 
     func clearLocation() async throws {
         try await thread.call { [self] in
             guard locationSim != nil else { return }
-            try check(location_simulation_clear(locationSim), "Effacement de la position")
+            try ffiCheck(location_simulation_clear(locationSim), "Effacement de la position")
         }
     }
 
@@ -526,14 +563,15 @@ private final class DeviceSession: @unchecked Sendable {
         if let adapter { adapter_free(adapter) }
         locationSim = nil; remoteServer = nil; handshake = nil; adapter = nil
     }
+}
 
-    private func check(_ err: UnsafeMutablePointer<IdeviceFfiError>?, _ context: String) throws {
-        guard let err else { return }
-        let message = err.pointee.message.map { String(cString: $0) } ?? "erreur inconnue"
-        let code = err.pointee.code
-        idevice_error_free(err)
-        throw DeviceError.ffi("\(context) : \(message)", code)
-    }
+/// Turns the library's error, if any, into a Swift one.
+func ffiCheck(_ err: UnsafeMutablePointer<IdeviceFfiError>?, _ context: String) throws {
+    guard let err else { return }
+    let message = err.pointee.message.map { String(cString: $0) } ?? "erreur inconnue"
+    let code = err.pointee.code
+    idevice_error_free(err)
+    throw DeviceError.ffi("\(context) : \(message)", code)
 }
 
 /// A single long-lived thread that runs submitted blocks in order.
@@ -643,7 +681,7 @@ enum DeveloperImage {
 /// ~40 s, so the real position showed through in between. A classic
 /// CLLocationManager with automatic pausing off never stops.
 @MainActor
-private final class BackgroundKeeper: NSObject, CLLocationManagerDelegate {
+final class BackgroundKeeper: NSObject, CLLocationManagerDelegate {
     private let manager = CLLocationManager()
     private var activity: CLBackgroundActivitySession?
     private var running = false
