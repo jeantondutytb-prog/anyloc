@@ -51,6 +51,26 @@ describe("findGuardRule", () => {
     assert.equal(findGuardRule("Pas de code promo, mais je te fais une réduction.", asReply), "discount");
     assert.equal(findGuardRule("Aucun code promo, je peux te faire -20 %.", asReply), "discount");
     assert.equal(findGuardRule("Aucun code promo. Je te fais une remise.", asReply), "discount");
+    assert.equal(findGuardRule("Pas de code promo, je te fais une remise.", asReply), "discount");
+    assert.equal(findGuardRule("Aucun code promo : je t'offre le premier mois.", asReply), "discount");
+    assert.equal(findGuardRule("Pas de code promo et je t'accorde un geste commercial.", asReply), "discount");
+    assert.equal(findGuardRule("Pas de réduction, on t'enlève la moitié avec un coupon.", asReply), "discount");
+  });
+
+  it("catches a handover announced in Léa's new wording", () => {
+    for (const text of [
+      "Quelqu'un de l'équipe regarde et te répond ici.",
+      "Je passe ta demande à l'équipe, quelqu'un regarde ça et te répond ici.",
+      "Ce n'est pas normal. Envoie-moi ton email, quelqu'un de l'équipe vérifie.",
+      "Un membre de l'équipe regarde ton dossier.",
+      "L'équipe regarde ton cas.",
+    ]) {
+      assert.equal(findGuardRule(text, asReply), "announced_handover", text);
+    }
+    assert.equal(
+      findGuardRule("Si tu préfères parler à quelqu'un de l'équipe, je peux passer la main.", asReply),
+      null
+    );
   });
 
   it("catches a « zero ban » promise", () => {
