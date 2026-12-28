@@ -53,6 +53,16 @@ export function createAscClient(creds: AscCredentials, fetchImpl: typeof fetch =
     return { status: response.status, json: text ? JSON.parse(text) : null };
   }
 
+  /** Apple's filter also returns ids that merely contain the text (io.anyloc.app.tunnel). */
+  async function lookUpBundleId(identifier: string) {
+    const response = await request(
+      `/v1/bundleIds?filter[identifier]=${encodeURIComponent(identifier)}&limit=200`
+    );
+    if (response.status !== 200) throw describeError(`findBundleId ${identifier}`, response);
+    const rows = response.json.data as Array<{ id: string; attributes: { identifier: string } }>;
+    return rows.find((row) => row.attributes.identifier === identifier)?.id ?? null;
+  }
+
   return {
     async registerDevice(udid: string, name: string) {
       const created = await request("/v1/devices", {
@@ -88,12 +98,38 @@ export function createAscClient(creds: AscCredentials, fetchImpl: typeof fetch =
     },
 
     async findBundleIdId(identifier: string) {
-      const response = await request(
-        `/v1/bundleIds?filter[identifier]=${encodeURIComponent(identifier)}&limit=1`
-      );
-      const id = response.json?.data?.[0]?.id;
-      if (response.status !== 200 || typeof id !== "string") {
-        throw describeError(`findBundleId ${identifier}`, response);
+      const id = await lookUpBundleId(identifier);
+      if (!id) throw new Error(`Identifiant Apple introuvable : ${identifier}`);
+      return id;
+    },
+
+    /** Creates the id if needed and allows it to run a VPN. Safe to call every time. */
+    async ensureVpnBundleId(identifier: string, name: string) {
+      let id = await lookUpBundleId(identifier);
+      if (!id) {
+        const created = await request("/v1/bundleIds", {
+          method: "POST",
+          body: { data: { type: "bundleIds", attributes: { identifier, name, platform: "IOS" } } },
+        });
+        if (created.status !== 201) throw describeError(`createBundleId ${identifier}`, created);
+        id = created.json.data.id as string;
+      }
+
+      const current = await request(`/v1/bundleIds/${id}/bundleIdCapabilities`);
+      if (current.status !== 200) throw describeError(`listCapabilities ${identifier}`, current);
+      const capabilities = current.json.data as Array<{ attributes: { capabilityType: string } }>;
+      if (!capabilities.some((row) => row.attributes.capabilityType === "NETWORK_EXTENSIONS")) {
+        const enabled = await request("/v1/bundleIdCapabilities", {
+          method: "POST",
+          body: {
+            data: {
+              type: "bundleIdCapabilities",
+              attributes: { capabilityType: "NETWORK_EXTENSIONS" },
+              relationships: { bundleId: { data: { type: "bundleIds", id } } },
+            },
+          },
+        });
+        if (enabled.status !== 201) throw describeError(`enableVpn ${identifier}`, enabled);
       }
       return id;
     },

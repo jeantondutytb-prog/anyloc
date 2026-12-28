@@ -17,17 +17,33 @@ struct AnylocApp: App {
         #endif
     }
 
+    /// Debug-only: `-UIPreviewSetup code` opens one screen of the iPhone setup.
+    private static var previewedSetupPhase: OnDevicePairing.Phase? {
+        #if DEBUG
+        let args = ProcessInfo.processInfo.arguments
+        guard let index = args.firstIndex(of: "-UIPreviewSetup"), index + 1 < args.count else { return nil }
+        switch args[index + 1] {
+        case "waiting": return .waiting
+        case "code": return .code("482913")
+        case "connecting": return .connecting
+        case "done": return .done
+        case "failed": return .failed("iPhone injoignable : allume le Wi-Fi, vérifie que le mode développeur est activé, puis réessaie.")
+        default: return .idle
+        }
+        #else
+        return nil
+        #endif
+    }
+
     var body: some Scene {
         WindowGroup {
             Group {
-                if Self.isUIPreview {
+                if let phase = Self.previewedSetupPhase {
+                    PhoneSetupView(phase: phase)
+                } else if Self.isUIPreview {
                     MainTabView()
                 } else if !auth.isLoggedIn {
                     LoginView()
-                } else if !subscription.hasCheckedOnce && subscription.isLoading {
-                    ProgressView("Chargement...")
-                        .tint(Theme.accentSolid)
-                        .foregroundColor(Theme.text)
                 } else if !subscription.hasAccess, let details = subscription.inactiveDetails {
                     SubscriptionExpiredView(details: details)
                 } else {

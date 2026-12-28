@@ -28,6 +28,8 @@ struct FavoriteLocation: Codable, Equatable, Identifiable {
     let lng: Double
     // Optional so favorites saved before emojis existed still decode.
     var emoji: String?
+    /// City or address, shown under the name.
+    var detail: String?
 }
 
 enum RouteMethod: String, Codable, CaseIterable {

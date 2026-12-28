@@ -8,31 +8,79 @@ settings:
   base:
     SWIFT_VERSION: "5.10"
     DEVELOPMENT_TEAM: "L6WH68WM49"
+    # Override on the command line to install a test build next to the real app.
+    ANYLOC_BUNDLE_ID: io.anyloc.app
+    ANYLOC_DISPLAY_NAME: Anyloc
+packages:
+  MapLibre:
+    url: https://github.com/maplibre/maplibre-gl-native-distribution
+    exactVersion: 7.1.0
 targets:
   Anyloc:
     type: application
     platform: iOS
     sources:
       - Anyloc
+      - Shared
     dependencies:
+      - target: AnylocTunnel
+      - package: MapLibre
       # idevice (Rust) static lib — built by scripts/build-idevice-ios.sh
       - framework: Vendor/IDevice.xcframework
         embed: false
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: io.anyloc.app
+        PRODUCT_BUNDLE_IDENTIFIER: $(ANYLOC_BUNDLE_ID)
         CODE_SIGN_ENTITLEMENTS: Anyloc/Anyloc.entitlements
-        INFOPLIST_KEY_CFBundleDisplayName: anyloc.io
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         # IDevice.xcframework only ships an arm64 simulator slice.
         "EXCLUDED_ARCHS[sdk=iphonesimulator*]": x86_64
     info:
       path: Anyloc/Info.plist
       properties:
-        UILaunchScreen: {}
+        CFBundleDisplayName: $(ANYLOC_DISPLAY_NAME)
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+          UIImageName: LaunchLogo
         UIBackgroundModes: [location]
         NSLocationWhenInUseUsageDescription: "Anyloc s'appuie sur la localisation pour rester actif en arrière-plan : c'est ce qui garde ta position simulée appliquée quand l'app est fermée. Ta vraie position n'est ni enregistrée ni envoyée."
+        NSLocalNetworkUsageDescription: "Anyloc se relie à ton iPhone lui-même pour pouvoir changer sa position, sans ordinateur."
+        NSBonjourServices: ["_remotepairing-pairable-host._tcp"]
         CFBundleURLTypes:
           - CFBundleURLName: io.anyloc.app
             CFBundleURLSchemes:
               - anyloc
+  AnylocTunnel:
+    type: app-extension
+    platform: iOS
+    sources:
+      - AnylocTunnel
+      - Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(ANYLOC_BUNDLE_ID).tunnel
+        CODE_SIGN_ENTITLEMENTS: AnylocTunnel/AnylocTunnel.entitlements
+    info:
+      path: AnylocTunnel/Info.plist
+      properties:
+        CFBundleDisplayName: Anyloc
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.networkextension.packet-tunnel
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).PacketTunnelProvider
+  AnylocTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - AnylocTests
+      - Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.anyloc.tests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Anyloc:
+    build:
+      targets:
+        Anyloc: all
+    test:
+      targets: [AnylocTests]

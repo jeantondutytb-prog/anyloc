@@ -24,47 +24,14 @@ open Anyloc.xcodeproj
 
 Sans xcodegen : crée un projet iOS App dans Xcode et ajoute les fichiers sous `Anyloc/`.
 
-## Build IPA (pour Anyloc Setup)
+## Fabriquer et signer l'app
 
-### CI GitHub Actions (recommandé)
+1. **Actions → Build iOS IPA**, depuis `main` : fabrique l'app sans signature et la met dans la release `ios-base`.
+2. Ce workflow lance ensuite **iOS ad hoc re-sign**, qui la signe pour tous les iPhone enregistrés et l'envoie dans le stockage privé.
 
-La CI GitHub **ne peut pas signer avec Apple ID + mot de passe app seuls**. Il faut exporter ton certificat de développement (compte Apple **gratuit** OK).
+L'app contient une extension VPN (`AnylocTunnel`), signée avec son propre profil. Au premier passage, la signature crée l'identifiant `io.anyloc.app.tunnel` et active « Network Extensions » sur les deux identifiants Apple.
 
-**Sur ton Mac** (Xcode connecté avec ton Apple ID) :
-
-```bash
-chmod +x scripts/prepare-ios-ci-secrets.sh
-./scripts/prepare-ios-ci-secrets.sh
-```
-
-Puis ajoute dans **GitHub → Settings → Secrets → Actions** :
-
-| Secret | Valeur |
-|---|---|
-| `APPLE_DEVELOPMENT_TEAM` | `L6WH68WM49` |
-| `BUILD_CERTIFICATE_BASE64` | contenu de `.ios-ci-secrets/BUILD_CERTIFICATE_BASE64.txt` |
-| `BUILD_CERTIFICATE_PASSWORD` | mot de passe choisi à l'export `.p12` |
-| `BUILD_PROVISION_PROFILE_BASE64` | contenu de `.ios-ci-secrets/BUILD_PROVISION_PROFILE_BASE64.txt` (**obligatoire**) |
-
-Lance **Actions → Build iOS IPA**. L'IPA est publié sur GitHub Releases (`Anyloc.ipa`).
-
-### Build local + upload manuel (sans CI)
-
-```bash
-export APPLE_DEVELOPMENT_TEAM=L6WH68WM49
-./scripts/build-ios-ipa.sh
-gh release create ios-manual --title "Anyloc iOS" apps/ios/dist/Anyloc.ipa
-```
-
-### Build local (Mac)
-
-```bash
-export APPLE_DEVELOPMENT_TEAM=XXXXXXXXXX
-./scripts/build-ios-ipa.sh
-gh release upload ios-v0.1.XXX apps/ios/dist/Anyloc.ipa --clobber
-```
-
-Anyloc Setup installera ce fichier via USB.
+En local, `./scripts/build-ios-ipa.sh` crée `apps/ios/dist/Anyloc.ipa`, à signer avec `scripts/resign-ios-adhoc.sh`.
 
 ## Configuration dans l'app
 

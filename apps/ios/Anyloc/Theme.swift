@@ -21,6 +21,22 @@ enum Theme {
         endPoint: .bottomTrailing
     )
 
+    /// Light palette of the map screen: white city, black text, one pink.
+    enum Light {
+        static let map = Color(hex: 0xECEAEE)
+        static let haze = Color(hex: 0xF4F3F6)
+        static let sheet = Color.white
+        static let well = Color(hex: 0xF4F2F6)
+        static let grab = Color(hex: 0xDCDAE0)
+        static let text = Color(hex: 0x17161A)
+        static let icon = Color(hex: 0x4A4752)
+        static let muted = Color(hex: 0x716E7A)
+        static let pink = Color(hex: 0xEC4899)
+        /// Pink that stays readable as small text on white.
+        static let pinkText = Color(hex: 0xD92D83)
+        static let shadow = Color(hex: 0x281E3C)
+    }
+
     /// Dark palette for the map experience (see marketing/design/app-mockups.html).
     enum Dark {
         static let bg = Color(hex: 0x0A0A0C)
