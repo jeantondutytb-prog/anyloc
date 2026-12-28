@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { X } from "lucide-react";
 import { BlackFridayBanner } from "@/components/checkout/black-friday-banner";
 import { QuizPlanCta, QuizPlanList } from "@/components/checkout/quiz-plan-list";
+import { SingleOffer } from "@/components/checkout/single-offer";
 import { track } from "@/lib/analytics/track";
 import { blackFridayPlanIdsOn, type BlackFridayPrice } from "@/lib/black-friday";
 import type { Plan } from "@/lib/constants";
@@ -51,6 +52,7 @@ export function QuizPlansSheet({
   recommendationReason,
   worry,
   blackFridayPrices,
+  singleOffer = false,
   onSelectPlan,
   onContinue,
   onClose,
@@ -66,6 +68,8 @@ export function QuizPlansSheet({
   worry?: string;
   /** Black Friday prices, by plan (see lib/black-friday); absent when the offer is off. */
   blackFridayPrices?: Record<string, BlackFridayPrice>;
+  /** Show only the recommended plan first, the others behind a link. */
+  singleOffer?: boolean;
   onSelectPlan: (planId: string) => void;
   onContinue: () => void;
   onClose: () => void;
@@ -85,6 +89,9 @@ export function QuizPlansSheet({
 
   const blackFridayPlanIds = blackFridayPlanIdsOn(plans, blackFridayPrices);
   const blackFridayOnGrid = blackFridayPlanIds.length > 0;
+  // Black Friday strikes the prices of every plan: it keeps the full list.
+  const [allPlansShown, setAllPlansShown] = useState(false);
+  const single = singleOffer && !allPlansShown && !blackFridayOnGrid;
   // Once per page view, the first time the sheet opens with the offer on its plans.
   const blackFridayTrackedRef = useRef(false);
   useEffect(() => {
@@ -192,17 +199,30 @@ export function QuizPlansSheet({
 
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-6 sm:px-6">
               {blackFridayOnGrid ? <BlackFridayBanner className="mb-4" /> : null}
-              <QuizPlanList
-                title={title}
-                titleId="quiz-plans-title"
-                plans={plans}
-                selectedPlan={selectedPlan}
-                referencePlan={referencePlan}
-                recommendedPlanId={recommendedPlanId}
-                recommendationReason={recommendationReason}
-                blackFridayPrices={blackFridayPrices}
-                onSelectPlan={onSelectPlan}
-              />
+              {single ? (
+                <SingleOffer
+                  title={title}
+                  titleId="quiz-plans-title"
+                  plan={selectedPlan}
+                  reason={recommendationReason ?? ""}
+                  onShowAll={() => {
+                    track("quiz_all_plans_opened", { plan: selectedPlan.id });
+                    setAllPlansShown(true);
+                  }}
+                />
+              ) : (
+                <QuizPlanList
+                  title={title}
+                  titleId="quiz-plans-title"
+                  plans={plans}
+                  selectedPlan={selectedPlan}
+                  referencePlan={referencePlan}
+                  recommendedPlanId={recommendedPlanId}
+                  recommendationReason={recommendationReason}
+                  blackFridayPrices={blackFridayPrices}
+                  onSelectPlan={onSelectPlan}
+                />
+              )}
             </div>
 
             <div
@@ -211,7 +231,9 @@ export function QuizPlansSheet({
             >
               <QuizPlanCta
                 plan={selectedPlan}
-                worry={worry}
+                // The single offer already shows the guarantee, the "price" reassurance.
+                worry={single && worry === "price" ? undefined : worry}
+                label={single ? "Débloquer ma loc" : undefined}
                 firstPayment={blackFridayPrices?.[selectedPlan.id]?.offerPrice}
                 onContinue={onContinue}
               />
