@@ -7,7 +7,7 @@ import { dayAt, eur, int } from "@/lib/admin/format";
 import { OPENS_ON } from "@/lib/admin/parts";
 import { parisDay, type PeriodKey } from "@/lib/admin/periods";
 import { Periods } from "../periods";
-import { appear, card, Choice, Failure, Figure, list, PendingFigures, PendingLine, Section, Title } from "../ui";
+import { appear, card, Choice, Failure, Figure, list, PendingFigures, PendingLine, pair, Section, Title, Top } from "../ui";
 import { parts, usePart } from "../use-part";
 import { add, remove, stop, type Outcome } from "./actions";
 
@@ -29,16 +29,23 @@ export function ExpensesView() {
 
   return (
     <>
-      <Title>Dépenses</Title>
-      {!data && !error && <PendingLine />}
-      {data && <Summary data={data} expenses={expenses} />}
-      <Periods
-        value={period}
-        onChange={setPeriod}
-        onReload={reload}
-        loading={loading}
-        only={["7d", "30d", "90d"]}
-      />
+      <Top
+        title={
+          <>
+            <Title>Dépenses</Title>
+            {!data && !error && <PendingLine />}
+            {data && <Summary data={data} expenses={expenses} />}
+          </>
+        }
+      >
+        <Periods
+          value={period}
+          onChange={setPeriod}
+          onReload={reload}
+          loading={loading}
+          only={["7d", "30d", "90d"]}
+        />
+      </Top>
 
       {error && <Failure what="Bénéfice" why={error} />}
       {!data && !error && <PendingFigures />}
@@ -48,12 +55,14 @@ export function ExpensesView() {
         </div>
       )}
       {/* Kept while the figures reload, so that nothing typed is lost. */}
-      {(data || !error) && <AddForm onDone={setChanged} />}
-      {expenses.length > 0 && (
-        <div className={appear}>
-          <ExpenseList expenses={expenses} onDone={setChanged} />
-        </div>
-      )}
+      <div className={`${pair} xl:items-start`}>
+        {(data || !error) && <AddForm onDone={setChanged} />}
+        {expenses.length > 0 && (
+          <div className={appear}>
+            <ExpenseList expenses={expenses} onDone={setChanged} />
+          </div>
+        )}
+      </div>
     </>
   );
 }
@@ -130,7 +139,7 @@ function AddForm({ onDone }: { onDone: (expenses: Expense[]) => void }) {
   }
 
   return (
-    <section className={`mt-3 p-4 md:p-6 ${card}`}>
+    <section className={`mt-3 p-4 ${card}`}>
       <h2 className="text-[16px] font-semibold">Ajouter une dépense</h2>
       <form onSubmit={submit} className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-[2fr_1fr_1fr]">
         <div className="max-md:col-span-2">

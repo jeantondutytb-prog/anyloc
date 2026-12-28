@@ -24,14 +24,14 @@ export function Header() {
     return () => clearTimeout(later);
   }, []);
   return (
-    <header className="z-20 max-md:fixed max-md:inset-x-0 max-md:bottom-[max(12px,env(safe-area-inset-bottom))] max-md:flex max-md:justify-center md:sticky md:top-0 md:h-dvh md:w-56 md:shrink-0 md:px-4 md:py-7">
+    <header className="z-20 max-md:fixed max-md:inset-x-0 max-md:bottom-[max(12px,env(safe-area-inset-bottom))] max-md:flex max-md:justify-center md:sticky md:top-0 md:h-dvh md:w-44 md:shrink-0 md:px-3 md:py-5">
       <div className="hidden items-center gap-2.5 px-2 md:flex">
         <Image src="/icon-192.png" alt="" width={32} height={32} className="rounded-lg" />
         <p className="text-[16px] font-semibold">Anyloc</p>
       </div>
       <nav
         aria-label="Admin"
-        className="flex gap-1 max-md:rounded-[22px] max-md:border max-md:border-white max-md:bg-white/95 max-md:p-1.5 max-md:shadow-[0_8px_30px_rgba(120,30,70,0.2)] md:mt-8 md:flex-col"
+        className="flex gap-1 max-md:rounded-[22px] max-md:border max-md:border-white max-md:bg-white/95 max-md:p-1.5 max-md:shadow-[0_8px_30px_rgba(120,30,70,0.2)] md:mt-6 md:flex-col"
       >
         {PAGES.map(({ href, label, icon: Icon, active }) => (
           <Link

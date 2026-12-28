@@ -7,11 +7,11 @@ export const card = "rounded-2xl border border-[#f1e0e7] bg-white";
 export const list = "divide-y divide-[#f1e0e7]";
 
 export function Screen({ children }: { children: ReactNode }) {
-  return <main className="mx-auto max-w-5xl px-3 pt-6 md:px-10 md:pt-10">{children}</main>;
+  return <main className="px-3 pt-5 md:px-5 md:pt-5">{children}</main>;
 }
 
 export function Title({ children }: { children: ReactNode }) {
-  return <h1 className="px-1 text-[32px] font-medium leading-[1.1] tracking-[-0.025em] md:px-0 md:text-[42px]">{children}</h1>;
+  return <h1 className="px-1 text-[28px] font-medium leading-[1.1] tracking-[-0.025em] md:px-0 md:text-[30px]">{children}</h1>;
 }
 
 export function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -22,6 +22,19 @@ export function Section({ title, children }: { title: string; children: ReactNod
     </section>
   );
 }
+
+/** The title and, on the same line on a computer, the choice of the period. */
+export function Top({ title, children }: { title: ReactNode; children: ReactNode }) {
+  return (
+    <div className="md:flex md:items-center md:justify-between md:gap-6">
+      <div className="min-w-0">{title}</div>
+      <div className="shrink-0">{children}</div>
+    </div>
+  );
+}
+
+/** Two blocks side by side on a wide screen. Each keeps its own top margin. */
+export const pair = "xl:grid xl:grid-cols-2 xl:gap-x-3";
 
 /** Pills in a rounded bar, one lit. */
 export function Choice<T extends string>({

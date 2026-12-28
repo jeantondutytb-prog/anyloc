@@ -9,7 +9,7 @@ export type SubscriptionLike = {
   canceled_at: number | null;
   cancel_at?: number | null;
   cancel_at_period_end?: boolean;
-  items: { data: { quantity?: number; price: { unit_amount: number | null; recurring: { interval: string; interval_count: number } | null } }[] };
+  items: { data: { quantity?: number; current_period_end?: number; price: { unit_amount: number | null; recurring: { interval: string; interval_count: number } | null } }[] };
 };
 
 const inside = (at: number, range: Range) => at >= range.start && at < range.end;
@@ -63,6 +63,19 @@ export function monthlyRevenue(subscriptions: SubscriptionLike[]): number {
     }
   }
   return Math.round(cents) / 100;
+}
+
+/** Renewals due in the next days, at list price: some payments will fail. Those set to stop are left out. */
+export function upcoming(subscriptions: SubscriptionLike[], now: number, days: number): { count: number; amount: number } {
+  let count = 0;
+  let cents = 0;
+  for (const sub of subscriptions) {
+    if (leaving(sub)) continue;
+    const due = sub.items.data.filter(({ current_period_end: end }) => end != null && end > now && end <= now + days * 86_400);
+    if (due.length) count++;
+    for (const { price, quantity } of due) cents += (price.unit_amount ?? 0) * (quantity ?? 1);
+  }
+  return { count, amount: cents / 100 };
 }
 
 /** A subscription whose first payment never went through did not start. */

@@ -13,6 +13,7 @@ export function Chart({
   label,
   tick,
   format,
+  tall,
 }: {
   values: number[];
   slots: number;
@@ -23,7 +24,10 @@ export function Chart({
   label: (index: number) => string;
   tick: (index: number) => string;
   format: (n: number) => string;
+  /** Taller on a wide screen, next to long lists. */
+  tall?: boolean;
 }) {
+  const height = tall ? "h-44 md:h-64 xl:h-96" : "h-44 md:h-64";
   const [picked, setPicked] = useState<number | null>(null);
   const fill = useId();
   const axis = marks(Math.max(...values, 0));
@@ -43,7 +47,7 @@ export function Chart({
 
   return (
     <div className="mt-5 grid grid-cols-[auto_1fr] gap-x-3 pr-2 text-[12px] tabular-nums text-[#6f5a64]">
-      <div className="relative h-44 md:h-64" aria-hidden>
+      <div className={`relative ${height}`} aria-hidden>
         <span className="invisible">{axis.at(-1)!.toLocaleString("fr-FR")}</span>
         {axis.map((m) => (
           <span key={m} className="absolute right-0 -translate-y-1/2" style={{ top: `${y(m)}%` }}>
@@ -52,7 +56,7 @@ export function Chart({
         ))}
       </div>
       <div
-        className="relative h-44 cursor-crosshair touch-pan-y md:h-64"
+        className={`relative cursor-crosshair touch-pan-y ${height}`}
         onPointerDown={pick}
         onPointerMove={pick}
         onPointerLeave={() => setPicked(null)}

@@ -8,7 +8,7 @@ export type Account = (typeof ACCOUNTS)[number];
 /** `postedAt` in seconds. */
 export type Video = { id: string; account: Account; postedAt: number; caption: string; views: number; likes: number; comments: number; shares: number };
 /** One account as read on one Paris day. */
-export type Reading = { account: Account; day: string; videos: Video[] };
+export type Reading = { account: Account; day: string; videos: Video[]; /** When it was read, ISO. */ at?: string };
 export type DailyGain = { day: string; account: string; views: number };
 
 const count = (value: unknown) => (typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? value : 0);
@@ -94,6 +94,12 @@ export function buildTikTok(readings: Reading[], gains: DailyGain[], range: Rang
     byDay.set(day, (byDay.get(day) ?? 0) + v.views);
   }
   const inRange = gains.filter((g) => g.day >= days[0] && g.day <= days.at(-1)!);
+  const gainedOn = new Map<string, number>();
+  const gainedBy = new Map<string, number>();
+  for (const g of inRange) {
+    gainedOn.set(g.day, (gainedOn.get(g.day) ?? 0) + g.views);
+    gainedBy.set(g.account, (gainedBy.get(g.account) ?? 0) + g.views);
+  }
   const first = inRange.reduce<string | null>((min, g) => (min == null || g.day < min ? g.day : min), null);
   return {
     start: range.start,
@@ -101,6 +107,11 @@ export function buildTikTok(readings: Reading[], gains: DailyGain[], range: Rang
     median: median(videos.map((v) => v.views)),
     line: days.map((day) => byDay.get(day) ?? 0),
     gained: first == null ? null : inRange.reduce((sum, g) => sum + g.views, 0),
+    /** Views gained each day, old videos included. Null: nothing was read that day. */
+    gainedLine: days.map((day) => gainedOn.get(day) ?? null),
+    /** Views gained by each account, the best first. */
+    gainedBy: [...gainedBy].map(([account, views]) => ({ account, views })).sort((a, b) => b.views - a.views),
+    readAt: readings.reduce<string | null>((max, r) => (r.at && (max == null || r.at > max) ? r.at : max), null),
     /** First day counted, when the readings started after the period did. */
     gainedSince: first != null && first > days[0] ? first : null,
     lastDay: readings.reduce<string | null>((max, r) => (max == null || r.day > max ? r.day : max), null),

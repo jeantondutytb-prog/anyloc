@@ -9,7 +9,7 @@ import { funnelSteps, SLOW } from "@/lib/admin/site";
 import { Chart } from "../chart";
 import { Periods } from "../periods";
 import { OnboardingSteps } from "./onboarding-steps";
-import { appear, card, Failure, list, Pending, Row, Section, Title, Trend } from "../ui";
+import { appear, card, Failure, list, Pending, pair, Row, Section, Title, Top, Trend } from "../ui";
 import { usePart } from "../use-part";
 
 export function SiteView() {
@@ -20,24 +20,25 @@ export function SiteView() {
 
   return (
     <>
-      <Title>Site</Title>
-      <Periods
-        value={period}
-        onChange={setPeriod}
-        loading={site.loading || details.loading}
-        onReload={() => {
-          site.reload();
-          details.reload();
-        }}
-        only={["7d", "30d", "90d"]}
-      />
+      <Top title={<Title>Site</Title>}>
+        <Periods
+          value={period}
+          onChange={setPeriod}
+          loading={site.loading || details.loading}
+          onReload={() => {
+            site.reload();
+            details.reload();
+          }}
+          only={["7d", "30d", "90d"]}
+        />
+      </Top>
 
       {site.error && <Failure what="Visites" why={site.error} />}
       {!data && !site.error && <Pending height={400} />}
       {!data && !site.error && <Pending height={330} />}
       {data && (
-        <div key={period} className={appear}>
-          <section className={`mt-3 p-4 md:p-6 ${card}`}>
+        <div key={period} className={`${pair} ${appear}`}>
+          <section className={`mt-3 p-4 ${card}`}>
             <h2 className="text-[16px] font-semibold">Visiteurs</h2>
             <p className="text-[13px] text-[#6f5a64]">Par jour</p>
             <div className="mt-2 flex items-center gap-3">
@@ -73,53 +74,55 @@ export function SiteView() {
       )}
 
       {details.error && <Failure what="Onboarding, raisons et bugs" why={details.error} />}
-      {(data || site.error) && details.data && (
-        <div className={appear}>
-          {details.data.exits.reasons.length > 0 && (
-            <Section title="Pourquoi ils ne paient pas">
-              <Short>
-                {details.data.exits.reasons.map((r) => (
-                  <Row key={r.label} label={r.label} value={int(r.people)} />
-                ))}
-              </Short>
-            </Section>
-          )}
-          {details.data.cancels.reasons.length > 0 && (
-            <Section title="Pourquoi ils résilient">
-              <Short>
-                {details.data.cancels.reasons.map((r) => (
-                  <Row key={r.label} label={r.label} value={int(r.people)} />
-                ))}
-              </Short>
-            </Section>
-          )}
-          {details.data.problems.length > 0 && (
-            <Section title="Bugs">
-              <Short>
-                {details.data.problems.map((p) => (
-                  <Row key={`${p.kind}${p.page}${p.label}`} label={p.label} sub={p.page} value={int(p.people)} side="pers." />
-                ))}
-              </Short>
-            </Section>
-          )}
-        </div>
-      )}
+      <div className={pair}>
+        {(data || site.error) && details.data && (
+          <div className="contents">
+            {details.data.exits.reasons.length > 0 && (
+              <Section title="Pourquoi ils ne paient pas">
+                <Short>
+                  {details.data.exits.reasons.map((r) => (
+                    <Row key={r.label} label={r.label} value={int(r.people)} />
+                  ))}
+                </Short>
+              </Section>
+            )}
+            {details.data.cancels.reasons.length > 0 && (
+              <Section title="Pourquoi ils résilient">
+                <Short>
+                  {details.data.cancels.reasons.map((r) => (
+                    <Row key={r.label} label={r.label} value={int(r.people)} />
+                  ))}
+                </Short>
+              </Section>
+            )}
+            {details.data.problems.length > 0 && (
+              <Section title="Bugs">
+                <Short>
+                  {details.data.problems.map((p) => (
+                    <Row key={`${p.kind}${p.page}${p.label}`} label={p.label} sub={p.page} value={int(p.people)} side="pers." />
+                  ))}
+                </Short>
+              </Section>
+            )}
+          </div>
+        )}
 
-      {data && data.pages.length > 0 && (
-        <Section title="Pages">
-          <Short>
-            {data.pages.map((p) => (
-              <Row
-                key={p.path}
-                label={p.name}
-                sub={p.lcp == null ? undefined : <span className={p.lcp > SLOW.lcp ? "text-[#b3382c]" : ""}>S&apos;affiche en {speed(p.lcp)}</span>}
-                value={int(p.people)}
-                side="visiteurs"
-              />
-            ))}
-          </Short>
-        </Section>
-      )}
+        {data && data.pages.length > 0 && (
+          <Section title="Pages">
+            <Short>
+              {data.pages.map((p) => (
+                <Row
+                  key={p.path}
+                  label={p.name}
+                  sub={p.lcp == null ? undefined : <span className={p.lcp > SLOW.lcp ? "text-[#b3382c]" : ""}>S&apos;affiche en {speed(p.lcp)}</span>}
+                  value={int(p.people)}
+                  side="visiteurs"
+                />
+              ))}
+            </Short>
+          </Section>
+        )}
+      </div>
     </>
   );
 }

@@ -43,6 +43,8 @@ test("the screen: videos of the period, usual score of the account, readings sta
   assert.deepEqual(data.line, [0, 1000, 0, 0, 0, 0, 0]);
   assert.equal(data.videos[0].times, 10);
   assert.deepEqual([data.gained, data.gainedSince, data.missing.length], [5, "2026-12-26", 6]);
+  assert.deepEqual(data.gainedLine, [null, null, null, null, null, 5, null]);
+  assert.deepEqual(data.gainedBy, [{ account: "kyliantropa", views: 5 }]);
   const none = buildTikTok([], [], WEEK);
   assert.deepEqual([none.gained, none.lastDay, none.median], [null, null, 0]);
 });

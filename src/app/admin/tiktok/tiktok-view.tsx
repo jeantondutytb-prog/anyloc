@@ -7,7 +7,7 @@ import type { PeriodKey } from "@/lib/admin/periods";
 import { HIT, type ShownVideo, type TikTok } from "@/lib/admin/tiktok";
 import { Chart } from "../chart";
 import { Periods } from "../periods";
-import { appear, card, Failure, Figure, list, Pending, PendingFigures, PendingLine, Row, Section, Title } from "../ui";
+import { appear, card, Failure, Figure, list, Pending, PendingFigures, PendingLine, pair, Row, Section, Title, Top } from "../ui";
 import { usePart } from "../use-part";
 
 const SHOWN = 8;
@@ -21,10 +21,17 @@ export function TikTokView() {
 
   return (
     <>
-      <Title>TikTok</Title>
-      {!data && !error && <PendingLine />}
-      {data?.lastDay && <Summary data={data} />}
-      <Periods value={period} onChange={setPeriod} onReload={reload} loading={loading} only={["7d", "30d", "90d"]} />
+      <Top
+        title={
+          <>
+            <Title>TikTok</Title>
+            {!data && !error && <PendingLine />}
+            {data?.lastDay && <Summary data={data} />}
+          </>
+        }
+      >
+        <Periods value={period} onChange={setPeriod} onReload={reload} loading={loading} />
+      </Top>
 
       {error && <Failure what="Vues TikTok" why={error} />}
       {!data && !error && <PendingFigures />}
@@ -33,15 +40,17 @@ export function TikTokView() {
       {data?.lastDay && (
         <div key={period} className={appear}>
           <Figures data={data} />
-          {data.videos.length > 0 && (
-            <section className={`mt-3 p-4 md:p-6 ${card}`}>
+          {data.videos.length > 0 && data.line.length > 1 && (
+            <section className={`mt-3 p-4 ${card}`}>
               <h2 className="text-[16px] font-semibold">Vues par jour de publication</h2>
               <p className="text-[13px] text-[#6f5a64]">Chaque vidéo compte le jour où elle a été postée</p>
               <Chart values={data.line} slots={data.line.length} ticks={4} kind="bars" name="Vues" label={(i) => dayAt(data.start, i)} tick={(i) => dayAt(data.start, i)} format={int} />
             </section>
           )}
-          <Accounts data={data} />
-          {data.videos.length > 0 && <Videos data={data} />}
+          <div className={pair}>
+            <Accounts data={data} />
+            {data.videos.length > 0 && <Videos data={data} />}
+          </div>
         </div>
       )}
     </>
@@ -68,14 +77,14 @@ function Summary({ data }: { data: TikTok }) {
 function Figures({ data }: { data: TikTok }) {
   return (
     <div className={`mt-3 grid grid-cols-2 overflow-hidden md:grid-cols-4 ${card}`}>
-      <Figure label="Vues" value={int(data.views)} note="Des vidéos de la période" />
-      <Figure label="Vidéos postées" value={int(data.videos.length)} />
-      <Figure label="Vidéo typique" value={int(data.median)} note="Une sur deux fait plus" />
       <Figure
         label="Vues gagnées"
         value={data.gained == null ? "–" : int(data.gained)}
-        note={data.gained == null ? "À partir du 2e jour de relevé" : data.gainedSince ? `Depuis le ${day(data.gainedSince)}, toutes vidéos` : "Toutes vidéos, même anciennes"}
+        note={data.gained == null ? "Pas de relevé sur la période" : data.gainedSince ? `Depuis le ${day(data.gainedSince)}, toutes vidéos` : "Toutes vidéos, même anciennes"}
       />
+      <Figure label="Vues des nouvelles vidéos" value={int(data.views)} note="Postées sur la période" />
+      <Figure label="Vidéos postées" value={int(data.videos.length)} />
+      <Figure label="Vidéo typique" value={int(data.median)} note="Une sur deux fait plus" />
     </div>
   );
 }

@@ -1,10 +1,10 @@
-import { loadDetails, loadMoney, loadProfit, loadSite, loadTikTok } from "@/lib/admin/data";
+import { loadDetails, loadMoney, loadProfit, loadSite, loadTikTok, loadVisits } from "@/lib/admin/data";
 import { currentAdmin } from "@/lib/admin/guard";
 import { isPeriodKey } from "@/lib/admin/periods";
 
 export const maxDuration = 60;
 
-const PARTS = { money: loadMoney, profit: loadProfit, site: loadSite, details: loadDetails, tiktok: loadTikTok };
+const PARTS = { money: loadMoney, profit: loadProfit, site: loadSite, details: loadDetails, tiktok: loadTikTok, visits: loadVisits };
 
 export async function GET(request: Request) {
   if (!(await currentAdmin())) return Response.json({ error: "Accès refusé" }, { status: 401 });

@@ -14,6 +14,7 @@ type Row = {
   likes: number | null;
   comments: number | null;
   shares: number | null;
+  taken_at: string | null;
 };
 
 function check(error: { message: string } | null) {
@@ -32,13 +33,14 @@ async function lastReading(account: Account, beforeDay?: string): Promise<Readin
 
   const { data, error } = await db
     .from(SNAPSHOTS)
-    .select("video_id, video_created_at, play_count, caption, likes, comments, shares")
+    .select("video_id, video_created_at, play_count, caption, likes, comments, shares, taken_at")
     .eq("account", account)
     .eq("snapshot_date", day)
     .order("video_id", { ascending: false })
     .limit(1000);
   check(error);
-  const videos: Video[] = ((data ?? []) as Row[]).map((r) => ({
+  const rows = (data ?? []) as Row[];
+  const videos: Video[] = rows.map((r) => ({
     id: r.video_id,
     account,
     postedAt: r.video_created_at ? Date.parse(r.video_created_at) / 1000 : 0,
@@ -48,7 +50,8 @@ async function lastReading(account: Account, beforeDay?: string): Promise<Readin
     comments: r.comments ?? 0,
     shares: r.shares ?? 0,
   }));
-  return { account, day, videos };
+  const at = rows.reduce<string | undefined>((max, r) => (r.taken_at && (!max || r.taken_at > max) ? r.taken_at : max), undefined);
+  return { account, day, videos, at: at && new Date(at).toISOString() };
 }
 
 export async function lastReadings(): Promise<Reading[]> {
