@@ -73,6 +73,19 @@ describe("findGuardRule", () => {
     );
   });
 
+  it("puts a forbidden promise before an announced handover, whatever the order", () => {
+    for (const [text, rule] of [
+      ["Quelqu'un de l'équipe vérifie. Je te rembourse aujourd'hui.", "refund_promise"],
+      ["Je passe la main à l'équipe. Je te fais une réduction.", "discount"],
+      ["L'équipe regarde ton cas. Aucun risque de ban.", "ban_promise"],
+    ] as const) {
+      const result = enforceHandover({ action: "reply", reply: text, internalNote: "" });
+      assert.equal(result.rule, rule, text);
+      assert.equal(result.decision.action, "escalate");
+      assert.equal(result.decision.action === "escalate" && result.decision.reply, GUARD_HANDOVER_REPLY);
+    }
+  });
+
   it("catches a « zero ban » promise", () => {
     assert.equal(findGuardRule("C'est zéro ban, promis.", asReply), "ban_promise");
     assert.equal(findGuardRule("Aucun risque de ban avec Anyloc.", asReply), "ban_promise");

@@ -110,6 +110,9 @@ export function findGuardRule(
   text: string,
   { checkAnnouncedHandover }: { checkAnnouncedHandover: boolean }
 ): HandoverGuardRule | null {
+  // A forbidden promise anywhere in the text wins over an announced handover,
+  // which would let the original text reach the customer.
+  let announced = false;
   for (const sentence of sentences(text)) {
     if (REFUND_PROMISE.some((pattern) => pattern.test(sentence)) && !isGuaranteeExplanation(sentence)) {
       return "refund_promise";
@@ -125,10 +128,10 @@ export function findGuardRule(
       ANNOUNCED_HANDOVER.some((pattern) => pattern.test(sentence)) &&
       !isHandoverOffer(sentence)
     ) {
-      return "announced_handover";
+      announced = true;
     }
   }
-  return null;
+  return announced ? "announced_handover" : null;
 }
 
 /**
