@@ -356,6 +356,70 @@ export const PLANS = [
     ctaLabel: CHECKOUT_CTA_LABEL,
     stripePriceId: process.env.STRIPE_PRICE_LIFETIME,
   },
+  // Quarter grid tested against v1 (see lib/pricing-experiment): the v1 monthly
+  // and annual at the same Stripe prices, the 6-month plan replaced by 3 months
+  // for the price of 2. Only the annual has the iPhone app (Apple device limit).
+  {
+    id: "monthly_v4",
+    grid: "v4",
+    mobileApp: false,
+    perk: "iPhone et Android",
+    name: "Mensuel",
+    price: "9,90€",
+    period: "/mois",
+    perDay: "0,33",
+    perDayLabel: "€/jour",
+    billedNote:
+      "Facturé 9,90 € chaque mois. Résiliable à tout moment — accès conservé jusqu'à la fin du mois payé.",
+    compare: "Flexible si tu testes encore",
+    description: "Sans engagement, tu paies mois par mois.",
+    savings: undefined,
+    features: PLAN_VALUE_STACK,
+    popular: true,
+    ctaLabel: CHECKOUT_CTA_LABEL,
+    stripePriceId: process.env.STRIPE_PRICE_MONTHLY,
+  },
+  {
+    id: "quarter_v4",
+    grid: "v4",
+    mobileApp: false,
+    perk: "iPhone et Android",
+    name: "3 mois",
+    price: "19,80€",
+    period: "/3 mois",
+    perDay: "≈ 0,22",
+    perDayLabel: "€/jour",
+    billedNote:
+      "Facturé 19,80 € tous les 3 mois. Résiliable à tout moment — accès conservé jusqu'à la fin de la période payée.",
+    compare: "Soit 6,60 € par mois",
+    badge: "1 mois offert",
+    description: "Tu paies 2 mois, le 3e est offert.",
+    savings: "3 mois pour le prix de 2",
+    features: PLAN_VALUE_STACK,
+    popular: false,
+    ctaLabel: CHECKOUT_CTA_LABEL,
+    stripePriceId: process.env.STRIPE_PRICE_QUARTER_V4,
+  },
+  {
+    id: "annual_v4",
+    grid: "v4",
+    mobileApp: true,
+    perk: "iPhone installé sans ordi",
+    name: "Annuel",
+    price: "49,00€",
+    period: "/an",
+    perDay: "≈ 0,13",
+    perDayLabel: "€/jour",
+    billedNote: "Facturé 49,00 € une fois par an.",
+    compare: "Tu gardes 69 € sur l'année",
+    badge: "-59 %",
+    description: "Le meilleur deal si t'es un habitué.",
+    savings: "Tu gardes 69 € sur l'année · -59 % vs mensuel",
+    features: PLAN_VALUE_STACK,
+    popular: false,
+    ctaLabel: CHECKOUT_CTA_LABEL,
+    stripePriceId: process.env.STRIPE_PRICE_ANNUAL,
+  },
 ];
 
 /** A plan paid once (no Stripe subscription), e.g. the lifetime plan. */
@@ -364,8 +428,8 @@ export function isOneTimePlanId(planId: string | null | undefined) {
 }
 
 /**
- * The plan id stored on the profile for a plan: v3 reuses the v1 monthly and
- * annual Stripe prices, and is saved as those plans so the iPhone app, labels
+ * The plan id stored on the profile for a plan: v3 and v4 reuse the v1 monthly
+ * and annual Stripe prices, and are saved as those plans so the iPhone app, labels
  * and portal switch keep working.
  */
 export function getCanonicalPlanId(planId: string) {
@@ -392,6 +456,8 @@ export const PLAN_SWITCH_PORTAL_CONFIGURATIONS: Record<PricingGrid, string> = {
   v2: "bpc_1URxjvENC8ag2ECjEcsZJvqX",
   // v3 subscribers are saved on the v1 monthly and annual (getCanonicalPlanId).
   v3: "bpc_1URxjvENC8ag2ECj5PthFo0H",
+  // Same for v4; its 3-month subscribers can switch to the v1 plans.
+  v4: "bpc_1URxjvENC8ag2ECj5PthFo0H",
 };
 
 /** Plan a Stripe price belongs to: follows a plan switch made from the portal. */
@@ -477,12 +543,12 @@ export const FAQ = [
   {
     q: "Ça passe sur iPhone et Android ?",
     a:
-      "Oui. Sur Android : 3 étapes sur le tel, sans ordi. Sur iPhone, il faut un Mac ou un PC (limite Apple). Avec la formule 1 an, l'app iPhone s'installe sans ordi et tu gères ta loc depuis l'iPhone. En mensuel, 6 mois ou à vie, c'est l'ordi qui change et tient ta position.",
+      "Oui. Sur Android : 3 étapes sur le tel, sans ordi. Sur iPhone, il faut un Mac ou un PC (limite Apple). Avec la formule 1 an, l'app iPhone s'installe sans ordi et tu gères ta loc depuis l'iPhone. Avec les autres formules, c'est l'ordi qui change et tient ta position.",
   },
   {
     q: "Faut-il garder le Mac branché ?",
     a:
-      "Avec la formule 1 an, non : l'app iPhone s'installe sans ordi, et avec LocalDevVPN allumée tout se gère depuis ton tel. En mensuel, 6 mois ou à vie, c'est l'ordi qui tient ta position : en USB, ou sans câble sur le même Wi-Fi, avec Anyloc ouvert et l'ordi éveillé.",
+      "Avec la formule 1 an, non : l'app iPhone s'installe sans ordi, et avec LocalDevVPN allumée tout se gère depuis ton tel. Avec les autres formules, c'est l'ordi qui tient ta position : en USB, ou sans câble sur le même Wi-Fi, avec Anyloc ouvert et l'ordi éveillé.",
   },
   {
     q: "Faut jailbreaker ou bidouiller le tel ?",
@@ -492,7 +558,7 @@ export const FAQ = [
   {
     q: "La loc reste active si je ferme l'app ?",
     a:
-      "Sur Android, oui, même écran verrouillé. Sur iPhone avec la formule 1 an, pareil. En mensuel, 6 mois ou à vie, la loc reste tant qu'Anyloc est ouvert sur l'ordi, que l'ordi est éveillé et qu'il parle à l'iPhone (câble ou même Wi-Fi).",
+      "Sur Android, oui, même écran verrouillé. Sur iPhone avec la formule 1 an, pareil. Avec les autres formules, la loc reste tant qu'Anyloc est ouvert sur l'ordi, que l'ordi est éveillé et qu'il parle à l'iPhone (câble ou même Wi-Fi).",
   },
 ];
 

@@ -32,8 +32,8 @@ const SUPPORT_PLAYBOOK = `
 L'espace montre une étape par écran, avec l'aide de chaque étape derrière « Ça bloque ? ».
 
 ## Installation iPhone : ça dépend de la formule
-- L'app Anyloc sur l'iPhone n'existe qu'en formule 1 an (et pour les clippeurs). Dans les autres formules (mensuel, 6 mois, à vie), il n'y a pas d'app à installer sur l'iPhone : c'est l'ordinateur qui change et tient la position.
-- Avant de parler d'app iPhone, il te faut la formule du client. Si les données du compte la donnent, sers-t'en (sans la citer au client). Si le client l'a dite dans la conversation, sers-t'en. Sinon, demande-la d'abord, en une question : « Tu as pris la formule 1 an, ou une autre (mensuel, 6 mois, à vie) ? ». N'envoie jamais un client hors formule 1 an chercher une app iPhone.
+- L'app Anyloc sur l'iPhone n'existe qu'en formule 1 an (et pour les clippeurs). Dans les autres formules (mensuel, 3 mois, 6 mois, à vie), il n'y a pas d'app à installer sur l'iPhone : c'est l'ordinateur qui change et tient la position.
+- Avant de parler d'app iPhone, il te faut la formule du client. Si les données du compte la donnent, sers-t'en (sans la citer au client). Si le client l'a dite dans la conversation, sers-t'en. Sinon, demande-la d'abord, en une question : « Tu as pris la formule 1 an, ou une autre (mensuel, 3 mois, 6 mois, à vie) ? ». N'envoie jamais un client hors formule 1 an chercher une app iPhone.
 - Dans tous les cas : un iPhone a besoin d'un ordinateur (Mac ou PC Windows) pour la première installation (limite d'Apple), sauf en formule 1 an où l'app peut aussi s'installer depuis le téléphone.
 
 ### Formule 1 an : l'app iPhone, sans ordi
@@ -41,7 +41,7 @@ L'espace montre une étape par écran, avec l'aide de chaque étape derrière «
 - Avec un ordinateur, une seule fois (le sien ou celui d'un proche, quelques minutes) : il télécharge Anyloc depuis l'espace anyloc.io/dashboard et l'ouvre (il est dans Téléchargements, il ne s'ouvre pas tout seul). Il guide pas à pas : brancher l'iPhone en USB, activer le Mode développeur, installer l'app iPhone, puis installer LocalDevVPN (app gratuite) sur l'iPhone. Sur l'iPhone, il ouvre Anyloc, se connecte avec le même compte et choisit une ville. Pas de code à coller. Ensuite, plus besoin de l'ordinateur : LocalDevVPN allumée (bouton vert), il change sa position depuis l'iPhone.
 - Aucun renouvellement : Anyloc a une licence Apple Developer, l'app iPhone ne s'arrête plus au bout de 7 jours. Ne parle jamais de « renouveler » l'app.
 
-### Mensuel, 6 mois ou à vie : pas d'app iPhone, c'est l'ordi qui tient la position
+### Mensuel, 3 mois, 6 mois ou à vie : pas d'app iPhone, c'est l'ordi qui tient la position
 - Il n'y a rien à installer sur l'iPhone. Sur l'ordinateur : il télécharge Anyloc depuis l'espace anyloc.io/dashboard et l'ouvre (il est dans Téléchargements, il ne s'ouvre pas tout seul). Il guide pas à pas : brancher l'iPhone en USB, activer le Mode développeur, puis choisir une ville et cliquer « Appliquer la position ». C'est fini : l'installation n'a pas d'autre étape.
 - L'ordinateur tient la position : iOS la lâche dès que l'ordi ne parle plus à l'iPhone. L'ordi doit donc rester allumé, pas en veille (capot fermé = veille), avec Anyloc ouvert. Ne dis jamais qu'on peut se passer de l'ordi dans ces formules.
 - Sans câble : ça marche aussi en Wi-Fi, si l'iPhone et l'ordi sont sur le même réseau Wi-Fi (après le premier branchement en USB).
