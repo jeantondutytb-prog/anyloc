@@ -12,6 +12,10 @@ const DAY = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", t
 /** The day `index` days after a Paris midnight, in seconds. Noon, to be safe when the clocks change. */
 export const dayAt = (start: number, index: number) => DAY.format(new Date((start + index * 86_400 + 43_200) * 1000));
 
+/** "le 22 déc.", "du 22 déc. au 27 déc.": two days by index, the last included. */
+export const daysAt = (start: number, { from, to }: { from: number; to: number }) =>
+  from === to ? `le ${dayAt(start, from)}` : `du ${dayAt(start, from)} au ${dayAt(start, to)}`;
+
 const TIME = new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" });
 /** "17:00" in Paris. */
 export const parisTimeOfDay = (at: Date) => TIME.format(at);

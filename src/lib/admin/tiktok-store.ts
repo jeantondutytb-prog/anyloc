@@ -1,5 +1,5 @@
 import { createAdminClient } from "@/lib/supabase/admin";
-import { ACCOUNTS, gained, looksCut, type Account, type DailyGain, type Reading, type Video } from "./tiktok";
+import { ACCOUNTS, gained, isEstimated, looksCut, type Account, type DailyGain, type Reading, type Video } from "./tiktok";
 
 /** One row per video and per day: the last reading of the day. */
 const SNAPSHOTS = "tiktok_video_snapshots";
@@ -60,9 +60,9 @@ export async function lastReadings(): Promise<Reading[]> {
 }
 
 export async function gainsSince(day: string): Promise<DailyGain[]> {
-  const { data, error } = await createAdminClient().from(GAINS).select("day, account, views").gte("day", day).order("day", { ascending: true }).limit(1000);
+  const { data, error } = await createAdminClient().from(GAINS).select("day, account, views, videos_tracked").gte("day", day).order("day", { ascending: true }).limit(1000);
   check(error);
-  return (data ?? []) as DailyGain[];
+  return (data ?? []).map((r) => ({ day: r.day, account: r.account, views: r.views, estimated: isEstimated(r) }));
 }
 
 export async function saveReading(reading: Reading): Promise<"saved" | "cut"> {

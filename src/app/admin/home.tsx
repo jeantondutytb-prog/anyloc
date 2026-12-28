@@ -5,7 +5,7 @@ import { useState, type ReactNode } from "react";
 import { ArrowRight, ChartColumn, ChartLine } from "lucide-react";
 import type { Money, Profit, Site, Visits } from "@/lib/admin/data";
 import { spent } from "@/lib/admin/expenses";
-import { dayAt, eur, int, parisClock, parisTimeOfDay, pct } from "@/lib/admin/format";
+import { dayAt, daysAt, eur, int, parisClock, parisTimeOfDay, pct } from "@/lib/admin/format";
 import { OPENS_ON } from "@/lib/admin/parts";
 import { isOneDay, type PeriodKey } from "@/lib/admin/periods";
 import type { Priority } from "@/lib/admin/priority";
@@ -100,6 +100,7 @@ function Essentials({ period, money, tiktok, waiting }: { period: PeriodKey; mon
   const views = days ? tiktok.gainedLine.slice(days.from, days.to + 1).map((v) => v ?? 0) : [];
   // The readings started after the period did: say from when.
   const late = tiktok?.gainedSince ? `Depuis le ${dayAt(Date.parse(tiktok.gainedSince) / 1000, 0)}` : null;
+  const guess = tiktok?.estimated && (oneDay ? "Estimation, pas de relevé ce jour-là" : `Estimées ${daysAt(tiktok.start, tiktok.estimated)}`);
   const none = waiting ? "Chargement…" : period === "today" ? "Pas encore de relevé aujourd'hui" : "Pas de relevé sur la période";
 
   return (
@@ -123,11 +124,11 @@ function Essentials({ period, money, tiktok, waiting }: { period: PeriodKey; mon
       <Big
         label="Vues TikTok"
         value={days ? int(days.views) : NONE}
-        note={!days ? none : (late ?? (period === "today" && tiktok?.readAt ? `Relevé de ${parisTimeOfDay(new Date(tiktok.readAt))}` : oneDay ? "Toutes vidéos" : `${int(days.views / (days.to - days.from + 1))} par jour`))}
+        note={!days ? none : (guess ?? late ?? (period === "today" && tiktok?.readAt ? `Relevé de ${parisTimeOfDay(new Date(tiktok.readAt))}` : oneDay ? "Toutes vidéos" : `${int(days.views / (days.to - days.from + 1))} par jour`))}
         line={views}
         color="#e57fa6"
       />
-      <Big label="RPM" value={rpm == null ? NONE : eur(rpm, true)} note={rpm == null ? none : late ? `Pour 1 000 vues, ${lower(late)}` : "Revenu pour 1 000 vues"} />
+      <Big label="RPM" value={rpm == null ? NONE : eur(rpm, true)} note={rpm == null ? none : guess ? `Pour 1 000 vues${oneDay ? "" : ", en partie"} estimées` : late ? `Pour 1 000 vues, ${lower(late)}` : "Revenu pour 1 000 vues"} />
     </div>
   );
 }
@@ -187,7 +188,7 @@ function Profitability({ money, profit, tiktok, oneDay }: { money: Money; profit
         />
         <Line label="ROAS" note={clients ? `${eur(profit.revenue)} pour ${eur(clients)} de pub et clippeurs` : noAds} value={clients ? `${(profit.revenue / clients).toLocaleString("fr-FR", { maximumFractionDigits: 1 })}×` : NONE} />
         <Line label="Coût par nouveau client" note={clients ? many(profit.started, "nouveau client", "nouveaux clients") : noAds} value={clients && profit.started ? eur(clients / profit.started, true) : NONE} />
-        <Line label="CPM" note={cpm != null ? "Pub et clippeurs pour 1 000 vues" : clients ? "Pas de vues relevées" : noAds} value={cpm == null ? NONE : eur(cpm, true)} />
+        <Line label="CPM" note={cpm != null ? `Pub et clippeurs pour 1 000 vues${tiktok?.estimated ? `${oneDay ? "" : ", en partie"} estimées` : ""}` : clients ? "Pas de vues relevées" : noAds} value={cpm == null ? NONE : eur(cpm, true)} />
       </dl>
     </Section>
   );
@@ -265,10 +266,12 @@ function Curve({ period, data, tiktok }: { period: PeriodKey; data: Money; tikto
 
   const first = show === "views" && days ? days.from : 0;
   const read = days && tiktok ? tiktok.gainedLine.slice(days.from, days.to + 1) : [];
+  // By index on the axis, which starts at the first day read.
+  const guess = show === "views" && days && tiktok?.estimated ? { from: tiktok.estimated.from - days.from, to: tiktok.estimated.to - days.from } : null;
   const values = show === "views" ? read.map((v) => v ?? 0) : data.line.map((p) => p[show]);
   const label = (i: number) => {
     if (oneDay) return `${hour(i * 2)} à ${hour(i * 2 + 2)}`;
-    return `${dayAt(data.start, first + i)}${show === "views" && read[i] == null ? ", pas de relevé" : ""}`;
+    return `${dayAt(data.start, first + i)}${show === "views" && read[i] == null ? ", pas de relevé" : guess && i >= guess.from && i <= guess.to ? ", estimé" : ""}`;
   };
   return (
     <section className={`mt-3 p-4 md:col-span-2 ${card}`}>
@@ -280,6 +283,12 @@ function Curve({ period, data, tiktok }: { period: PeriodKey; data: Money; tikto
             {show === "revenue" && ", avant frais Stripe"}
             {show === "views" && ", toutes vidéos"}
           </p>
+          {guess && (
+            <p className="mt-1 flex items-center gap-1.5 text-[13px] text-[#6f5a64]">
+              <span className="size-3 shrink-0 rounded-[3px] border border-[#e8cfd9] bg-[#fcf3f6]" aria-hidden />
+              Zone rosée : jours estimés, aucun relevé {daysAt(data.start, { from: days!.from + guess.from, to: days!.from + guess.to })}
+            </p>
+          )}
         </div>
         <div className="flex gap-2">
           <Choice label="Chiffre affiché" options={options} value={show} onChange={setShow} />
@@ -293,6 +302,7 @@ function Curve({ period, data, tiktok }: { period: PeriodKey; data: Money; tikto
         ticks={oneDay ? 12 : 4}
         kind={kind}
         tall
+        estimated={guess}
         name={NAMES[show]}
         label={label}
         tick={(i) => (oneDay ? (i % 2 ? "" : hour(i * 2)) : dayAt(data.start, first + i))}
@@ -307,8 +317,9 @@ function ByAccount({ data }: { data: TikTok }) {
     <Section title="Vues par compte">
       <div className={list}>
         {data.gainedBy.map((a) => {
-          const posted = data.accounts.find((x) => x.account === a.account)?.posted ?? 0;
-          return <Row key={a.account} label={a.account} sub={posted ? `${many(posted, "vidéo postée", "vidéos postées")}` : "Rien posté"} value={int(a.views)} />;
+          const read = data.accounts.find((x) => x.account === a.account);
+          const posted = read?.posted ?? 0;
+          return <Row key={a.account} label={a.account} sub={posted ? `${many(posted, "vidéo postée", "vidéos postées")}` : read ? "Rien posté" : "Plus relevé"} value={int(a.views)} />;
         })}
       </div>
     </Section>

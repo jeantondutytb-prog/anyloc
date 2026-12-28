@@ -14,6 +14,7 @@ export function Chart({
   tick,
   format,
   tall,
+  estimated,
 }: {
   values: number[];
   slots: number;
@@ -26,6 +27,8 @@ export function Chart({
   format: (n: number) => string;
   /** Taller on a wide screen, next to long lists. */
   tall?: boolean;
+  /** Points that are estimated, not read: shown paler. `to` is included. */
+  estimated?: { from: number; to: number } | null;
 }) {
   const height = tall ? "h-44 md:h-64 xl:h-96" : "h-44 md:h-64";
   const [picked, setPicked] = useState<number | null>(null);
@@ -43,6 +46,9 @@ export function Chart({
     setPicked(Math.min(Math.max(i, 0), values.length - 1));
   };
   const shown = Array.from({ length: Math.min(ticks, slots) }, (_, i) => Math.round((i * (slots - 1)) / Math.max(Math.min(ticks, slots) - 1, 1)));
+  const guessed = (i: number) => estimated != null && i >= estimated.from && i <= estimated.to;
+  // Half a step on each side, so that a single day shows too.
+  const edge = (i: number) => Math.min(Math.max(kind === "bars" ? (i / slots) * 100 : ((i - 0.5) / Math.max(slots - 1, 1)) * 100, 0), 100);
   const dot = picked ?? values.length - 1;
 
   return (
@@ -63,6 +69,7 @@ export function Chart({
         role="img"
         aria-label={`${name}. ${values.map((v, i) => `${label(i)} : ${format(v)}`).join(", ")}`}
       >
+        {estimated && <span className="absolute inset-y-0 rounded-md bg-[#fcf3f6]" style={{ left: `${edge(estimated.from)}%`, width: `${edge(estimated.to + 1) - edge(estimated.from)}%` }} aria-hidden />}
         {axis.map((m) => (
           <span key={m} className="absolute inset-x-0 h-px bg-[#f6e9ee]" style={{ top: `${y(m)}%` }} aria-hidden />
         ))}
@@ -81,7 +88,7 @@ export function Chart({
           values.map((v, i) => (
             <span
               key={i}
-              className={`absolute bottom-0 rounded-t-[3px] ${picked === i ? "bg-[#8f1d49]" : "bg-[#d63a76]"}`}
+              className={`absolute bottom-0 rounded-t-[3px] ${picked === i ? "bg-[#8f1d49]" : guessed(i) ? "bg-[#e9a3bd]" : "bg-[#d63a76]"}`}
               style={{ left: `${(i / slots) * 100 + 14 / slots}%`, width: `${72 / slots}%`, height: `${100 - y(v)}%` }}
             />
           ))
