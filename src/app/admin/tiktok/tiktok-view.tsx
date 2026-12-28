@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { dayAt, int, pct } from "@/lib/admin/format";
+import { dayAt, daysAt, int, pct } from "@/lib/admin/format";
 import { OPENS_ON } from "@/lib/admin/parts";
 import type { PeriodKey } from "@/lib/admin/periods";
 import { HIT, type ShownVideo, type TikTok } from "@/lib/admin/tiktok";
@@ -80,7 +80,7 @@ function Figures({ data }: { data: TikTok }) {
       <Figure
         label="Vues gagnées"
         value={data.gained == null ? "–" : int(data.gained)}
-        note={data.gained == null ? "Pas de relevé sur la période" : data.gainedSince ? `Depuis le ${day(data.gainedSince)}, toutes vidéos` : "Toutes vidéos, même anciennes"}
+        note={data.gained == null ? "Pas de relevé sur la période" : data.estimated ? (data.line.length > 1 ? `Toutes vidéos, estimées ${daysAt(data.start, data.estimated)}` : "Estimation, pas de relevé ce jour-là") : data.gainedSince ? `Depuis le ${day(data.gainedSince)}, toutes vidéos` : "Toutes vidéos, même anciennes"}
       />
       <Figure label="Vues des nouvelles vidéos" value={int(data.views)} note="Postées sur la période" />
       <Figure label="Vidéos postées" value={int(data.videos.length)} />

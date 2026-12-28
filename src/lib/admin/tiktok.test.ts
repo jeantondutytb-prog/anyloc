@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { buildTikTok, gained, looksCut, median, parsePush, readingDay, type Reading, type Video } from "./tiktok";
+import { buildTikTok, gained, isEstimated, looksCut, median, parsePush, readingDay, type Reading, type Video } from "./tiktok";
 
 const at = (iso: string) => Date.parse(iso) / 1000;
 const video = (id: string, views: number, posted = "2026-12-20T12:00:00Z"): Video => ({ id, account: "kyliantropa", postedAt: at(posted), caption: "", views, likes: 0, comments: 0, shares: 0 });
@@ -47,6 +47,17 @@ test("the screen: videos of the period, usual score of the account, readings sta
   assert.deepEqual(data.gainedBy, [{ account: "kyliantropa", views: 5 }]);
   const none = buildTikTok([], [], WEEK);
   assert.deepEqual([none.gained, none.lastDay, none.median], [null, null, 0]);
+});
+
+test("estimated days: only the rows from HQ that no reading stands behind", () => {
+  assert.equal(isEstimated({ day: "2026-12-04", videos_tracked: 0 }), false);
+  assert.equal(isEstimated({ day: "2026-12-05", videos_tracked: 0 }), true);
+  assert.equal(isEstimated({ day: "2026-12-27", videos_tracked: 0 }), true);
+  assert.equal(isEstimated({ day: "2026-12-28", videos_tracked: 94 }), false);
+
+  const row = (day: string, estimated: boolean) => ({ day, account: "kyliantropa", views: 5, estimated });
+  assert.deepEqual(buildTikTok([], [row("2026-12-22", true), row("2026-12-23", true), row("2026-12-24", false)], WEEK).estimated, { from: 1, to: 2 });
+  assert.equal(buildTikTok([], [row("2026-12-24", false)], WEEK).estimated, null);
 });
 
 test("median", () => {

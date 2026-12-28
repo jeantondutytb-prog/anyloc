@@ -9,7 +9,15 @@ export type Account = (typeof ACCOUNTS)[number];
 export type Video = { id: string; account: Account; postedAt: number; caption: string; views: number; likes: number; comments: number; shares: number };
 /** One account as read on one Paris day. */
 export type Reading = { account: Account; day: string; videos: Video[]; /** When it was read, ISO. */ at?: string };
-export type DailyGain = { day: string; account: string; views: number };
+export type DailyGain = { day: string; account: string; views: number; /** Shared out between two far readings, not read that day. */ estimated?: boolean };
+
+/** The last day read by HQ, the dashboard before /admin. Its history was brought back with no videos counted. */
+const HQ_LAST_DAY = "2026-12-04";
+/**
+ * Nothing was read from then until Anyloc's own readings (28 December 2026). The views of these days are the
+ * difference between the two, shared out by day: the total is real, the split is not.
+ */
+export const isEstimated = (row: { day: string; videos_tracked: number }) => row.videos_tracked === 0 && row.day > HQ_LAST_DAY;
 
 const count = (value: unknown) => (typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? value : 0);
 
@@ -100,6 +108,8 @@ export function buildTikTok(readings: Reading[], gains: DailyGain[], range: Rang
     gainedOn.set(g.day, (gainedOn.get(g.day) ?? 0) + g.views);
     gainedBy.set(g.account, (gainedBy.get(g.account) ?? 0) + g.views);
   }
+  const guessed = new Set(inRange.filter((g) => g.estimated).map((g) => g.day));
+  const isGuessed = (day: string) => guessed.has(day);
   const first = inRange.reduce<string | null>((min, g) => (min == null || g.day < min ? g.day : min), null);
   return {
     start: range.start,
@@ -109,6 +119,8 @@ export function buildTikTok(readings: Reading[], gains: DailyGain[], range: Rang
     gained: first == null ? null : inRange.reduce((sum, g) => sum + g.views, 0),
     /** Views gained each day, old videos included. Null: nothing was read that day. */
     gainedLine: days.map((day) => gainedOn.get(day) ?? null),
+    /** The first and last day, by index, whose views are estimated. */
+    estimated: guessed.size ? { from: days.findIndex(isGuessed), to: days.findLastIndex(isGuessed) } : null,
     /** Views gained by each account, the best first. */
     gainedBy: [...gainedBy].map(([account, views]) => ({ account, views })).sort((a, b) => b.views - a.views),
     readAt: readings.reduce<string | null>((max, r) => (r.at && (max == null || r.at > max) ? r.at : max), null),
