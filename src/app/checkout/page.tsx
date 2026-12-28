@@ -79,7 +79,7 @@ export default async function CheckoutPage({
     redirect(getCheckoutUrl(DEFAULT_PLAN_ID));
   }
 
-  // The dev preview can force a grid: /checkout?preview=1&pricing=lifetime.
+  // The dev preview can force a grid: /checkout?preview=1&pricing=quarter.
   const pricingVariant =
     devPreview && parsePricingVariant(pricing)
       ? parsePricingVariant(pricing)!

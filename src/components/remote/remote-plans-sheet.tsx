@@ -28,6 +28,9 @@ const BILLING_PERIOD_LABELS: Record<string, string> = {
   year_v2: "12 mois",
   monthly_v3: "1 mois",
   annual_v3: "12 mois",
+  monthly_v4: "1 mois",
+  quarter_v4: "3 mois",
+  annual_v4: "12 mois",
   lifetime: "toujours",
 };
 

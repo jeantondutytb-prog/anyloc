@@ -49,6 +49,9 @@ describe("price display experiment", () => {
       year_v2: "6,99",
       monthly_v3: "9,90",
       annual_v3: "4,49",
+      monthly_v4: "9,90",
+      quarter_v4: "6,99",
+      annual_v4: "4,49",
     });
   });
 });

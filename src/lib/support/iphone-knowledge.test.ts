@@ -37,7 +37,7 @@ describe("Léa : l'iPhone selon la formule", () => {
   });
 
   it("en mensuel, c'est l'ordi qui tient la position, avec les 3 conseils", () => {
-    const monthly = section("### Mensuel, 6 mois ou à vie");
+    const monthly = section("### Mensuel, 3 mois, 6 mois ou à vie");
     assert.match(monthly, /pas d'app iPhone/);
     assert.doesNotMatch(monthly, /Préparer mon iPhone|LocalDevVPN/);
     assert.match(monthly, /Anyloc bien ouvert sur l'ordi/);
