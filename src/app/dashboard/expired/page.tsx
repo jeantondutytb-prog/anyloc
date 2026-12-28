@@ -2,10 +2,7 @@ import { redirect } from "next/navigation";
 import { SubscriptionExpiredView } from "@/components/subscription/subscription-expired-view";
 import { createAdminClient, isSupabaseAdminConfigured } from "@/lib/supabase/admin";
 import { noIndexMetadata } from "@/lib/seo";
-import {
-  getAuthenticatedUser,
-  getSubscriptionAccessForUser,
-} from "@/lib/subscription";
+import { getPageAccess, getPageUser } from "@/lib/page-user";
 import { getSubscriptionInactiveDetails } from "@/lib/subscription-inactive";
 
 export const metadata = noIndexMetadata;
@@ -15,13 +12,13 @@ export default async function SubscriptionExpiredPage({
 }: {
   searchParams: Promise<{ card?: string }>;
 }) {
-  const user = await getAuthenticatedUser();
+  const user = await getPageUser();
 
-  if (!user) {
+  const access = await getPageAccess();
+
+  if (!user || !access) {
     redirect("/login?next=/dashboard/expired");
   }
-
-  const access = await getSubscriptionAccessForUser(user.id, user.email);
 
   if (access.hasAccess) {
     redirect("/dashboard");

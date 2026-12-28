@@ -30,9 +30,9 @@ export function DashboardAppHeader({
   const basePath = getDashboardBasePath(pathname);
 
   return (
-    // Same floating pill as the landing header.
+    // Same floating pill as the landing header, without the blur on a phone.
     <header className="sticky top-0 z-20 px-2 pt-2 sm:px-4 sm:pt-3">
-      <div className="relative mx-auto flex h-14 max-w-5xl items-center justify-between rounded-full border border-zinc-200/80 bg-white/85 pr-3 pl-2 shadow-lg shadow-zinc-900/5 backdrop-blur-md sm:pr-4 sm:pl-4">
+      <div className="relative mx-auto flex h-14 max-w-5xl items-center justify-between rounded-full border border-zinc-200/80 bg-white/95 pr-3 pl-2 shadow-lg shadow-zinc-900/5 sm:bg-white/85 sm:backdrop-blur-md sm:pr-4 sm:pl-4">
         {/* Menu on a phone, tabs from lg up; the logo sits centered over both. */}
         <div className="flex items-center gap-1">
           <div className="lg:hidden">

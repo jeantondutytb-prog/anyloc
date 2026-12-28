@@ -131,7 +131,7 @@ export function DashboardMenu() {
         type="button"
         onClick={() => setOpen((value) => !value)}
         className={cn(
-          "flex h-10 w-10 items-center justify-center rounded-xl border bg-white/95 shadow-lg backdrop-blur-md transition-all duration-200",
+          "flex h-10 w-10 items-center justify-center rounded-xl border bg-white shadow-lg transition-all duration-200",
           open
             ? "border-pink-200 text-pink-600"
             : "border-zinc-200/80 text-zinc-700 hover:bg-white hover:text-pink-600"

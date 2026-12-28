@@ -1,5 +1,4 @@
-import { DOWNLOAD_ASSETS, isDownloadAvailable } from "@/lib/downloads";
-import { userNeedsSetupPassword } from "@/lib/setup-password";
+import { buildDownloadsResponse } from "@/lib/downloads-response";
 import {
   getSubscriptionAccessForUser,
   requireAuthenticatedUser,
@@ -14,25 +13,5 @@ export async function GET() {
 
   const access = await getSubscriptionAccessForUser(user.id, user.email);
 
-  const assets = await Promise.all(
-    DOWNLOAD_ASSETS.map(async (asset) => ({
-      id: asset.id,
-      label: asset.label,
-      description: asset.description,
-      filename: asset.filename,
-      available: await isDownloadAvailable(asset.id),
-      downloadPath: `/api/downloads/${asset.id}?v=${encodeURIComponent(asset.filename)}`,
-      hidden: Boolean(asset.hidden),
-    }))
-  );
-
-  return Response.json({
-    hasAccess: access.hasAccess,
-    subscriptionStatus: access.status,
-    planId: access.planId,
-    isAdmin: access.isAdmin,
-    isClipper: access.isClipper,
-    needsSetupPassword: userNeedsSetupPassword(user),
-    assets,
-  });
+  return Response.json(await buildDownloadsResponse(user, access));
 }

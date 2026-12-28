@@ -2,10 +2,7 @@ import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { SUBSCRIPTION_EXPIRED_PATH } from "@/lib/subscription-inactive";
 import { isSupabaseConfigured } from "@/lib/supabase/server";
-import {
-  getAuthenticatedUser,
-  getSubscriptionAccessForUser,
-} from "@/lib/subscription";
+import { getPageAccess } from "@/lib/page-user";
 
 export default async function ProtectedDashboardLayout({
   children,
@@ -16,13 +13,11 @@ export default async function ProtectedDashboardLayout({
     redirect("/login?error=config");
   }
 
-  const user = await getAuthenticatedUser();
+  const access = await getPageAccess();
 
-  if (!user) {
+  if (!access) {
     redirect("/login?next=/dashboard");
   }
-
-  const access = await getSubscriptionAccessForUser(user.id, user.email);
 
   if (!access.hasAccess) {
     redirect(SUBSCRIPTION_EXPIRED_PATH);

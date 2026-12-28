@@ -127,19 +127,22 @@ export async function getAccountBillingDetails({
 
   if (stripe && customerId) {
     try {
-      paymentMethod = await getPaymentMethod(customerId);
-      const invoiceList = await stripe.invoices.list({
-        customer: customerId,
-        limit: 10,
-      });
-      invoices = invoiceList.data.map(mapInvoice);
-
-      if (profile?.stripe_subscription_id && !isAdmin && !isClipper) {
-        const subscription = await stripe.subscriptions.retrieve(
-          profile.stripe_subscription_id
-        );
-        cancelsAt = getScheduledCancellationDate(subscription);
-      }
+      const subscriptionId =
+        !isAdmin && !isClipper ? profile?.stripe_subscription_id : null;
+      // Side by side; what did load is kept when another one fails.
+      await Promise.all([
+        getPaymentMethod(customerId).then((card) => {
+          paymentMethod = card;
+        }),
+        stripe.invoices.list({ customer: customerId, limit: 10 }).then((list) => {
+          invoices = list.data.map(mapInvoice);
+        }),
+        subscriptionId
+          ? stripe.subscriptions.retrieve(subscriptionId).then((subscription) => {
+              cancelsAt = getScheduledCancellationDate(subscription);
+            })
+          : null,
+      ]);
     } catch (error) {
       await logError("account-billing/load", error, { userId });
     }

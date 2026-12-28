@@ -1,13 +1,12 @@
 "use client";
 
-import { useMemo, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { Check, Loader2 } from "lucide-react";
 import { DashboardAppHeader } from "@/components/dashboard/dashboard-app-header";
 import { InstallFlow } from "@/components/dashboard/install-flow";
 import { SetupPasswordForm } from "@/components/dashboard/setup-password-form";
-import { useAccount } from "@/hooks/use-account";
-import { useDownloads, type DownloadAssetInfo } from "@/hooks/use-downloads";
+import type { DownloadAssetInfo, DownloadsResponse } from "@/hooks/use-downloads";
 import { usePaymentSuccess } from "@/hooks/use-payment-success";
 import { track as trackEvent } from "@/lib/analytics/track";
 import { formatSubscriptionStatusLabel } from "@/lib/account-billing-types";
@@ -98,15 +97,16 @@ async function openAndroidApp() {
 export function PaidDashboardView({
   preview = false,
   track = "desktop",
+  downloads = null,
 }: {
   preview?: boolean;
   track?: InstallTrack;
+  /** Read by the server with the page. */
+  downloads?: DownloadsResponse | null;
 } = {}) {
   const pathname = usePathname();
   const basePath = getDashboardBasePath(pathname);
   const paymentSuccess = usePaymentSuccess();
-  const { data, loading, error } = useDownloads();
-  const { data: account } = useAccount();
   // null on the server: the steps depend on the device and on saved progress,
   // so they only render in the browser.
   const device = useSyncExternalStore(
@@ -115,38 +115,25 @@ export function PaidDashboardView({
     () => null
   );
 
-  const assets = preview ? PREVIEW_ASSETS : data?.assets ?? [];
-  const hasAccess = preview || (data?.hasAccess ?? false);
-  const needsSetupPassword = !preview && Boolean(data?.needsSetupPassword);
+  const assets = preview ? PREVIEW_ASSETS : downloads?.assets ?? [];
+  const hasAccess = preview || (downloads?.hasAccess ?? false);
+  const needsSetupPassword = !preview && Boolean(downloads?.needsSetupPassword);
 
-  const planLabel = useMemo(() => {
-    if (preview) {
-      return "Plan annuel";
-    }
-
-    return (
-      getPlanDisplayName(account?.planId) ??
-      account?.planName ??
-      "Abonnement"
-    );
-  }, [account?.planId, account?.planName, preview]);
+  const planLabel = preview
+    ? "Plan annuel"
+    : (getPlanDisplayName(downloads?.planId) ?? "Abonnement");
 
   const statusLabel = preview
     ? "Abonnement actif"
-    : formatSubscriptionStatusLabel(
-        account?.isAdmin
-          ? "admin"
-          : account?.isClipper
-            ? "clipper"
-            : (account?.subscriptionStatus ?? null)
-      );
+    : formatSubscriptionStatusLabel(downloads?.subscriptionStatus ?? null);
 
   return (
     // clip, not hidden: overflow-hidden would stop the header from sticking.
     <div className="relative min-h-screen overflow-x-clip bg-background">
+      {/* Gradients, not blur filters: on iPhone those froze the page for seconds. */}
       <div className="pointer-events-none absolute inset-0">
-        <div className="absolute -top-24 left-1/2 h-[420px] w-[720px] -translate-x-1/2 rounded-full bg-pink-500/10 blur-[120px]" />
-        <div className="absolute top-40 right-0 h-[280px] w-[360px] rounded-full bg-violet-500/10 blur-[100px]" />
+        <div className="absolute -top-24 left-1/2 h-[420px] w-[720px] -translate-x-1/2 bg-[radial-gradient(closest-side,rgb(236_72_153/0.12),transparent)]" />
+        <div className="absolute top-40 right-0 h-[280px] w-[360px] bg-[radial-gradient(closest-side,rgb(139_92_246/0.12),transparent)]" />
       </div>
 
       <DashboardAppHeader
@@ -173,13 +160,11 @@ export function PaidDashboardView({
           </div>
         ) : null}
 
-        {!device || (loading && !preview) ? (
+        {!device ? (
           <div className="flex min-h-80 items-center justify-center gap-2 text-sm text-zinc-500">
             <Loader2 className="h-4 w-4 animate-spin" />
             Chargement…
           </div>
-        ) : error && !preview ? (
-          <p className="text-center text-sm text-red-600">{error}</p>
         ) : (
           <InstallFlow
             assets={assets}

@@ -31,7 +31,7 @@ export function Header() {
       </div>
       <nav
         aria-label="Admin"
-        className="flex gap-1 max-md:rounded-[22px] max-md:border max-md:border-white max-md:bg-white/90 max-md:p-1.5 max-md:shadow-[0_8px_30px_rgba(120,30,70,0.2)] max-md:backdrop-blur-xl md:mt-8 md:flex-col"
+        className="flex gap-1 max-md:rounded-[22px] max-md:border max-md:border-white max-md:bg-white/95 max-md:p-1.5 max-md:shadow-[0_8px_30px_rgba(120,30,70,0.2)] md:mt-8 md:flex-col"
       >
         {PAGES.map(({ href, label, icon: Icon, active }) => (
           <Link
