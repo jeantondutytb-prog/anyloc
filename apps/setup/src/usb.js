@@ -356,6 +356,11 @@ const PMD3_ERROR_HINTS = [
     /DeveloperModeIsNotEnabled|developer mode is not enabled|DeveloperModeError/i,
     "Le mode développeur n'est pas activé. Sur l'iPhone : Réglages → Confidentialité et sécurité → Mode développeur, puis redémarre.",
   ],
+  // live_location.py waited a minute for the iPhone to be unlocked.
+  [
+    /AnylocDeviceLocked/,
+    "L'iPhone est resté verrouillé. Déverrouille-le, garde l'écran allumé une dizaine de secondes le temps qu'Anyloc le prépare, puis réessaie.",
+  ],
   [
     /PasswordRequiredError|device is locked|DeviceLocked/i,
     "L'iPhone est verrouillé. Déverrouille-le et réessaie.",
@@ -412,6 +417,15 @@ function humanizePmd3Error(raw) {
   // Raw Python errors mean nothing to customers: log them, show a next step.
   if (text) reportError("pmd3/unknown", text.split("\n").slice(-5).join("\n"));
   return "L'iPhone n'a pas répondu comme prévu. Débranche-le, rebranche-le, déverrouille-le et réessaie.";
+}
+
+// Failures that are the customer's next step (unlock the iPhone), not bugs:
+// the app shows the hint without sending an error report.
+const EXPECTED_SPOOF_FAILURES = [/AnylocDeviceLocked/];
+
+function isExpectedSpoofFailure(stderr) {
+  const text = String(stderr || "");
+  return EXPECTED_SPOOF_FAILURES.some((pattern) => pattern.test(text));
 }
 
 function udidArgs(udid) {
@@ -1117,6 +1131,7 @@ module.exports = {
   getDeveloperModeStatus,
   revealDeveloperMode,
   humanizePmd3Error,
+  isExpectedSpoofFailure,
   applyGpsLocation,
   applyGpsDirect,
   clearGpsLocation,

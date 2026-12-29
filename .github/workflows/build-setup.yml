@@ -40,6 +40,12 @@ jobs:
           node build-tools/bundle-python.mjs arm64
           node build-tools/bundle-python.mjs x64
 
+      # live_location.py against fake iPhone services, with the Python that
+      # ships: a failing mount path blocks the release.
+      - name: Test the location script
+        working-directory: apps/setup
+        run: python-dist/arm64/python/bin/python3 -m unittest discover -s tests -v
+
       # electron-builder 25 passes the .p12 password to set-key-partition-list
       # instead of its keychain password, which macOS 26 rejects. Import the
       # Developer ID ourselves and let electron-builder find it by name.
